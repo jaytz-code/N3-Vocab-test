@@ -1,0 +1,3436 @@
+<!DOCTYPE html>
+<html lang="th" data-jpfont="mincho">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0f172a">
+  <title>N3 Kanji Forge — JLPT N3 300 คำ + ฟอนต์ข้อสอบ</title>
+
+  <!-- Authentic JLPT Exam Mincho + Kyokasho + Thai UI Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=BIZ+UDMincho:wght@400;700&family=Klee+One:wght@400;600&family=Noto+Sans+Thai:wght@400;500;700&family=Shippori+Mincho:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS, JLPT FONTS & THEMES (Dark Default + Exam Paper Light)
+       ========================================================================== */
+    :root {
+      --font-ui: 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-jp: 'BIZ UDMincho', 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', 'MS PMincho', serif;
+
+      /* Dark Mode (Default) */
+      --bg: #0f172a;
+      --bg-elevated: #1e293b;
+      --bg-subtle: #152033;
+      --bg-hover: #273549;
+      --border: #334155;
+      --border-strong: #475569;
+      --text: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --accent-soft: rgba(99, 102, 241, 0.17);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --correct: #10b981;
+      --correct-soft: rgba(16, 185, 129, 0.16);
+      --wrong: #f43f5e;
+      --wrong-soft: rgba(244, 63, 94, 0.16);
+      --ink-underline: #818cf8;
+
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --nav-height: 66px;
+    }
+
+    /* Authentic JLPT Exam Paper Light Mode */
+    [data-theme="light"] {
+      --bg: #f4f1e8;
+      --bg-elevated: #fffdf8;
+      --bg-subtle: #ede8da;
+      --bg-hover: #f9f6ee;
+      --border: #d6cfc0;
+      --border-strong: #a89f8d;
+      --text: #141414;
+      --text-secondary: #2e2c28;
+      --text-muted: #615c52;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: rgba(29, 78, 216, 0.10);
+      --amber: #b45309;
+      --amber-soft: rgba(180, 83, 9, 0.12);
+      --correct: #15803d;
+      --correct-soft: rgba(21, 128, 61, 0.12);
+      --wrong: #be123c;
+      --wrong-soft: rgba(190, 18, 60, 0.11);
+      --ink-underline: #141414;
+    }
+
+    /* Japanese Font Switching */
+    [data-jpfont="mincho"] {
+      --font-jp: 'BIZ UDMincho', 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', 'MS PMincho', serif;
+    }
+    [data-jpfont="kyokasho"] {
+      --font-jp: 'Klee One', 'YuKyokasho', 'UD Digi Kyokasho N-R', 'Hiragino Maru Gothic ProN', serif;
+    }
+    [data-jpfont="gothic"] {
+      --font-jp: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', 'Meiryo', sans-serif;
+    }
+
+    /* ==========================================================================
+       2. RESET & BASE TYPOGRAPHY (iOS Safari 60fps Optimizations)
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      font-size: 16px;
+      background-color: var(--bg);
+      color: var(--text);
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-ui);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) + 18px);
+    }
+
+    .jp {
+      font-family: var(--font-jp);
+      letter-spacing: 0.03em;
+    }
+
+    .exam-underline {
+      text-decoration: underline;
+      text-decoration-color: var(--ink-underline);
+      text-decoration-thickness: 2.5px;
+      text-underline-offset: 6px;
+      font-weight: 700;
+      padding: 0 2px;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+      touch-action: manipulation;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+    }
+
+    button:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ==========================================================================
+       3. HEADER, FONT SELECTOR & NAVIGATION
+       ========================================================================== */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background-color: var(--bg-elevated);
+      border-bottom: 1px solid var(--border);
+      padding: 9px 14px;
+    }
+
+    .header-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background-color: var(--accent);
+      color: #ffffff;
+      font-family: var(--font-jp);
+      font-weight: 700;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .brand-sub {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      line-height: 1.15;
+    }
+
+    .desktop-nav {
+      display: none;
+      gap: 4px;
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .desktop-nav .nav-btn {
+      padding: 7px 14px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+
+    .desktop-nav .nav-btn.active {
+      background-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .font-select {
+      min-height: 40px;
+      max-width: 158px;
+      padding: 5px 8px;
+      border-radius: 10px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .icon-btn {
+      min-width: 42px;
+      min-height: 42px;
+      border-radius: 10px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.08rem;
+      transition: transform 0.08s ease, background-color 0.12s ease;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:active { transform: scale(0.94); }
+
+    .main-container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .mobile-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background-color: var(--bg-elevated);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    }
+
+    .mobile-nav .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-height: 52px;
+      border-radius: 10px;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .mobile-nav .nav-btn.active {
+      color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .mobile-nav svg {
+      width: 21px;
+      height: 21px;
+    }
+
+    @media (min-width: 768px) {
+      body { padding-bottom: 34px; }
+      .desktop-nav { display: flex; }
+      .mobile-nav { display: none; }
+      .font-select { max-width: 195px; font-size: 0.82rem; }
+      .main-container { padding: 20px; }
+    }
+
+    /* ==========================================================================
+       4. CARDS, BUTTONS, CHIPS & BADGES
+       ========================================================================== */
+    .card {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin: 0 0 12px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 48px;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      font-size: 0.94rem;
+      transition: background-color 0.12s ease, transform 0.08s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary { background-color: var(--accent); color: #ffffff; }
+    .btn-primary:hover { background-color: var(--accent-hover); }
+
+    .btn-secondary {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-secondary:hover { background-color: var(--bg-hover); }
+
+    .btn-success { background-color: var(--correct); color: #ffffff; }
+    .btn-danger {
+      background-color: var(--wrong-soft);
+      border: 1px solid var(--wrong);
+      color: var(--wrong);
+    }
+    .btn-amber {
+      background-color: var(--amber-soft);
+      border: 1px solid var(--amber);
+      color: var(--amber);
+    }
+
+    .btn-sm {
+      min-height: 40px;
+      padding: 6px 12px;
+      font-size: 0.83rem;
+      border-radius: var(--radius-sm);
+    }
+
+    .btn-full { width: 100%; }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .chip {
+      min-height: 42px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 0.84rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: border-color 0.12s ease, background-color 0.12s ease;
+    }
+
+    .chip.selected {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    [data-theme="light"] .chip.selected { color: var(--accent); }
+
+    .input-field, .select-field, .textarea-field {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 13px;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.94rem;
+    }
+
+    .textarea-field {
+      min-height: 90px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 700;
+    }
+
+    .badge-accent { background: var(--accent-soft); color: #818cf8; }
+    [data-theme="light"] .badge-accent { color: var(--accent); }
+    .badge-correct { background: var(--correct-soft); color: var(--correct); }
+    .badge-wrong { background: var(--wrong-soft); color: var(--wrong); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); }
+
+    /* ==========================================================================
+       5. PLAY TAB — SETUP SCREEN
+       ========================================================================== */
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .mode-grid { grid-template-columns: repeat(5, 1fr); }
+    }
+
+    .mode-card {
+      text-align: left;
+      padding: 11px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-subtle);
+      border: 2px solid var(--border);
+      min-height: 84px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .mode-card.selected {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .mode-card-icon { font-size: 1.25rem; line-height: 1; }
+    .mode-card-title { font-weight: 700; font-size: 0.88rem; color: var(--text); }
+    .mode-card-sub { font-size: 0.71rem; color: var(--text-muted); line-height: 1.25; }
+
+    .setup-row { margin-bottom: 14px; }
+    .setup-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 7px;
+      letter-spacing: 0.02em;
+    }
+
+    .inline-alert {
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      background-color: var(--amber-soft);
+      border: 1px solid var(--amber);
+      color: var(--text);
+      font-size: 0.87rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    /* ==========================================================================
+       6. ACTIVE GAME ARENA (JLPT EXAM PAPER FEEL)
+       ========================================================================== */
+    .game-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .hud-pill {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background-color: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background-color: var(--accent);
+      width: 100%;
+      transform-origin: left center;
+      transition: transform 0.22s ease;
+    }
+
+    .timer-track {
+      width: 100%;
+      height: 6px;
+      background-color: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background-color: var(--amber);
+      transform-origin: left center;
+      transition: transform 0.1s linear, background-color 0.2s ease;
+    }
+    .timer-fill.danger { background-color: var(--wrong); }
+
+    .prompt-card {
+      text-align: center;
+      padding: 20px 16px;
+    }
+
+    .prompt-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .kanji-hero {
+      font-family: var(--font-jp);
+      font-size: clamp(2.5rem, 9.5vw, 3.8rem);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      line-height: 1.28;
+      margin: 6px 0;
+    }
+
+    .furigana-hint {
+      font-family: var(--font-jp);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--accent);
+      min-height: 1.5em;
+      margin-bottom: 4px;
+    }
+
+    .prompt-sub {
+      font-size: 0.94rem;
+      color: var(--text-secondary);
+      margin-top: 6px;
+    }
+
+    .exam-sentence-box {
+      font-family: var(--font-jp);
+      font-size: clamp(1.18rem, 4.3vw, 1.48rem);
+      font-weight: 400;
+      line-height: 1.9;
+      text-align: left;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      margin: 10px 0 8px;
+    }
+
+    .blank-slot {
+      display: inline-block;
+      min-width: 72px;
+      padding: 0 10px;
+      border-bottom: 2.5px solid var(--accent);
+      color: var(--accent);
+      text-align: center;
+      font-weight: 700;
+      font-family: var(--font-jp);
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 9px;
+      margin-top: 12px;
+    }
+
+    @media (min-width: 600px) {
+      .options-grid.two-col { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .option-btn {
+      width: 100%;
+      min-height: 58px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-elevated);
+      border: 2px solid var(--border);
+      color: var(--text);
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: border-color 0.12s ease, background-color 0.12s ease, transform 0.08s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background-color: var(--bg-hover);
+    }
+
+    .option-btn:active:not(:disabled) { transform: scale(0.99); }
+
+    .option-key {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .option-main {
+      font-size: 1.12rem;
+      font-weight: 700;
+      line-height: 1.38;
+    }
+
+    .option-sub {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .option-btn.is-correct {
+      border-color: var(--correct);
+      background-color: var(--correct-soft);
+    }
+    .option-btn.is-correct .option-key {
+      background-color: var(--correct);
+      border-color: var(--correct);
+      color: #ffffff;
+    }
+
+    .option-btn.is-wrong {
+      border-color: var(--wrong);
+      background-color: var(--wrong-soft);
+    }
+    .option-btn.is-wrong .option-key {
+      background-color: var(--wrong);
+      border-color: var(--wrong);
+      color: #ffffff;
+    }
+
+    /* Kanji Forge Tile Mode */
+    .forge-slots {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 16px 0 12px;
+    }
+
+    .forge-slot {
+      min-width: 66px;
+      height: 66px;
+      padding: 0 10px;
+      border-radius: 14px;
+      border: 2px dashed var(--border-strong);
+      background-color: var(--bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-jp);
+      font-size: 1.9rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .forge-slot.filled {
+      border-style: solid;
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+    .forge-slot.is-correct {
+      border-style: solid;
+      border-color: var(--correct);
+      background-color: var(--correct-soft);
+    }
+    .forge-slot.is-wrong {
+      border-style: solid;
+      border-color: var(--wrong);
+      background-color: var(--wrong-soft);
+    }
+
+    .forge-controls {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .tile-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 9px;
+      max-width: 460px;
+      margin: 0 auto;
+    }
+
+    .kanji-tile {
+      min-height: 62px;
+      padding: 6px;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-elevated);
+      border: 2px solid var(--border);
+      font-family: var(--font-jp);
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: transform 0.08s ease, border-color 0.12s ease, opacity 0.12s ease;
+    }
+
+    .kanji-tile.small-kana { font-size: 1.25rem; }
+    .kanji-tile:hover:not(:disabled) { border-color: var(--accent); }
+    .kanji-tile:active:not(:disabled) { transform: scale(0.95); }
+    .kanji-tile.used { opacity: 0.24; pointer-events: none; }
+
+    .tile-hotkey {
+      position: absolute;
+      top: 4px;
+      left: 6px;
+      font-family: var(--font-ui);
+      font-size: 0.64rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: none;
+    }
+
+    @media (min-width: 768px) {
+      .tile-hotkey { display: inline; }
+    }
+
+    /* ==========================================================================
+       7. FEEDBACK CARD & KANJI BREAKDOWN
+       ========================================================================== */
+    .feedback-panel {
+      margin-top: 14px;
+      border-width: 2px;
+    }
+    .feedback-panel.correct { border-color: var(--correct); }
+    .feedback-panel.wrong { border-color: var(--wrong); }
+
+    .feedback-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .feedback-status {
+      font-size: 1.06rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .feedback-panel.correct .feedback-status { color: var(--correct); }
+    .feedback-panel.wrong .feedback-status { color: var(--wrong); }
+
+    .word-summary-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .word-big {
+      font-family: var(--font-jp);
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .word-reading {
+      font-family: var(--font-jp);
+      font-size: 1.06rem;
+      color: var(--accent);
+      font-weight: 700;
+      margin-left: 8px;
+    }
+
+    .meaning-line { margin-top: 4px; font-size: 0.98rem; font-weight: 700; }
+    .meaning-en { color: var(--text-muted); font-size: 0.88rem; }
+
+    .detail-box {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+      margin-bottom: 10px;
+      font-size: 0.89rem;
+    }
+
+    .detail-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      display: block;
+      letter-spacing: 0.03em;
+    }
+
+    .kanji-chip-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .kanji-chip {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.84rem;
+    }
+
+    .kanji-char-box {
+      font-family: var(--font-jp);
+      font-size: 1.45rem;
+      font-weight: 700;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background-color: var(--accent-soft);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    [data-theme="light"] .kanji-char-box { color: var(--accent); }
+
+    .note-row { display: flex; gap: 8px; margin-top: 4px; }
+
+    .feedback-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .feedback-actions .btn-primary { flex: 1 1 180px; }
+
+    .kbd-hint {
+      display: none;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 10px;
+    }
+
+    @media (min-width: 768px) {
+      .kbd-hint { display: block; }
+    }
+
+    /* ==========================================================================
+       8. SUMMARY, PAGINATED VOCAB BROWSER & STATS
+       ========================================================================== */
+    .summary-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      margin: 14px 0;
+    }
+
+    .stat-tile {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 8px;
+      text-align: center;
+    }
+
+    .stat-value { font-size: 1.45rem; font-weight: 700; line-height: 1.2; }
+    .stat-label { font-size: 0.74rem; color: var(--text-muted); font-weight: 700; margin-top: 3px; }
+
+    .vocab-controls {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 9px;
+      margin-bottom: 10px;
+    }
+
+    @media (min-width: 600px) {
+      .vocab-controls { grid-template-columns: 1fr 240px; }
+    }
+
+    .vocab-card {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      margin-bottom: 9px;
+    }
+
+    .vocab-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .vocab-word {
+      font-family: var(--font-jp);
+      font-size: 1.55rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .vocab-reading {
+      font-family: var(--font-jp);
+      font-size: 0.94rem;
+      color: var(--accent);
+      font-weight: 700;
+      margin-left: 7px;
+    }
+
+    .vocab-details {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+
+    .pagination-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .page-info {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .cat-row { margin-bottom: 12px; }
+    .cat-row-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    /* ==========================================================================
+       9. MODAL & TOAST
+       ========================================================================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background-color: rgba(2, 6, 23, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 540px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .modal-title { font-size: 1.05rem; font-weight: 700; margin: 0; }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) + 14px);
+      transform: translateX(-50%) translateY(14px);
+      background-color: var(--text);
+      color: var(--bg);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 70;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (min-width: 768px) {
+      .toast { bottom: 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">鍛</div>
+        <div>
+          N3 Kanji Forge
+          <span class="brand-sub">JLPT N3 • 300 คำ • 明朝体</span>
+        </div>
+      </div>
+
+      <nav class="desktop-nav" aria-label="เมนูหลัก">
+        <button class="nav-btn active" data-tab="play" type="button">เล่นเกม</button>
+        <button class="nav-btn" data-tab="vocab" type="button">คลัง 300 คำ</button>
+        <button class="nav-btn" data-tab="stats" type="button">สถิติ &amp; ข้อมูล</button>
+      </nav>
+
+      <div class="header-actions">
+        <select id="fontSelector" class="font-select" aria-label="เลือกฟอนต์ภาษาญี่ปุ่น" title="เปลี่ยนฟอนต์ภาษาญี่ปุ่น">
+          <option value="mincho">JLPT ข้อสอบ (明朝体)</option>
+          <option value="kyokasho">ลายเส้นชัดเจน (教科書体)</option>
+          <option value="gothic">โกธิก (ゴシック)</option>
+        </select>
+        <button id="themeToggleBtn" class="icon-btn" type="button" aria-label="สลับโหมดสี" title="สลับ Dark Mode / กระดาษข้อสอบ Light Mode">☀️</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN ==================== -->
+  <main class="main-container">
+
+    <!-- ==================== TAB 1: PLAY ==================== -->
+    <section id="tab-play" class="tab-panel">
+
+      <!-- SETUP VIEW -->
+      <div id="setupView">
+        <div class="card">
+          <h2 class="section-title">
+            <span>เลือกโหมดฝึกทำข้อสอบ (Game Mode)</span>
+            <span id="deckCountBadge" class="badge badge-accent">300 คำ</span>
+          </h2>
+
+          <div class="mode-grid" id="modeGrid">
+            <button type="button" class="mode-card selected" data-mode="mix">
+              <div class="mode-card-icon">🎯</div>
+              <div>
+                <div class="mode-card-title">รวมมิตร</div>
+                <div class="mode-card-sub">All Mix (4 แบบ)</div>
+              </div>
+            </button>
+            <button type="button" class="mode-card" data-mode="reading">
+              <div class="mode-card-icon">🗣️</div>
+              <div>
+                <div class="mode-card-title">อ่านเสียง</div>
+                <div class="mode-card-sub">JLPT 文字</div>
+              </div>
+            </button>
+            <button type="button" class="mode-card" data-mode="meaning">
+              <div class="mode-card-icon">💡</div>
+              <div>
+                <div class="mode-card-title">ความหมาย</div>
+                <div class="mode-card-sub">ไทย + EN</div>
+              </div>
+            </button>
+            <button type="button" class="mode-card" data-mode="forge">
+              <div class="mode-card-icon">🧩</div>
+              <div>
+                <div class="mode-card-title">ผสมคันจิ</div>
+                <div class="mode-card-sub">Kanji Forge</div>
+              </div>
+            </button>
+            <button type="button" class="mode-card" data-mode="context">
+              <div class="mode-card-icon">📝</div>
+              <div>
+                <div class="mode-card-title">ข้อสอบจริง</div>
+                <div class="mode-card-sub">Context Blitz</div>
+              </div>
+            </button>
+          </div>
+
+          <div class="setup-row">
+            <label class="setup-label" for="deckSelect">เลือกชุดคำศัพท์ (Deck 1–10 หรือชุดทวนซ้ำ)</label>
+            <select id="deckSelect" class="select-field"></select>
+          </div>
+
+          <div class="setup-row">
+            <span class="setup-label">จำนวนข้อต่อรอบ</span>
+            <div class="chip-group" id="countGroup">
+              <button type="button" class="chip selected" data-count="10">10 ข้อ</button>
+              <button type="button" class="chip" data-count="20">20 ข้อ</button>
+              <button type="button" class="chip" data-count="30">30 ข้อ</button>
+              <button type="button" class="chip" data-count="50">50 ข้อ</button>
+              <button type="button" class="chip" data-count="all">ทั้งหมด</button>
+            </div>
+          </div>
+
+          <div class="setup-row">
+            <span class="setup-label">จับเวลาสอบ &amp; สลับลำดับข้อ</span>
+            <div class="chip-group" id="timerGroup">
+              <button type="button" class="chip selected" data-timer="0">⏱️ ปิด</button>
+              <button type="button" class="chip" data-timer="15">⏱️ 15 วิ</button>
+              <button type="button" class="chip" data-timer="10">⏱️ 10 วิ</button>
+              <button type="button" class="chip selected" id="shuffleToggleBtn">🔀 สลับข้อ: เปิด</button>
+            </div>
+          </div>
+
+          <div id="setupAlert" class="inline-alert hidden"></div>
+
+          <button id="startGameBtn" type="button" class="btn btn-primary btn-full">
+            เริ่มฝึกทำข้อสอบ JLPT N3
+          </button>
+        </div>
+      </div>
+
+      <!-- ACTIVE GAME VIEW -->
+      <div id="gameView" class="hidden">
+        <div class="game-hud">
+          <div class="hud-group">
+            <button id="quitGameBtn" type="button" class="btn btn-secondary btn-sm">← ออก</button>
+            <span class="hud-pill" id="hudProgress">1 / 10</span>
+            <span class="hud-pill" id="hudScore">คะแนน 0</span>
+          </div>
+          <div class="hud-group">
+            <span class="hud-pill" id="hudCombo">🔥 0</span>
+            <span class="hud-pill hidden" id="hudTimer">⏱️ 15s</span>
+          </div>
+        </div>
+
+        <div class="progress-track">
+          <div id="roundProgressBar" class="progress-fill" style="transform: scaleX(0);"></div>
+        </div>
+
+        <div id="timerTrack" class="timer-track hidden">
+          <div id="timerBar" class="timer-fill" style="transform: scaleX(1);"></div>
+        </div>
+
+        <div class="card prompt-card" id="questionCard">
+          <div class="prompt-meta">
+            <span class="badge badge-accent" id="questionTypeBadge">อ่านเสียง</span>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <button id="furiganaToggleBtn" type="button" class="btn btn-secondary btn-sm hidden">แสดงเสียงอ่าน</button>
+              <button id="speakPromptBtn" type="button" class="icon-btn" title="ฟังเสียงภาษาญี่ปุ่น (กด S)" aria-label="ฟังเสียง">🔊</button>
+            </div>
+          </div>
+          <div id="promptBody"></div>
+        </div>
+
+        <div id="answerArea"></div>
+
+        <div id="feedbackPanel" class="card feedback-panel hidden"></div>
+
+        <div class="kbd-hint" id="kbdHint">
+          คีย์ลัด PC: <strong>1–4</strong> เลือกคำตอบ • <strong>Enter/Space</strong> ข้อถัดไป • <strong>S</strong> ฟังเสียง • <strong>M</strong> จำได้แล้ว
+        </div>
+      </div>
+
+      <!-- END-OF-ROUND SUMMARY -->
+      <div id="summaryView" class="hidden">
+        <div class="card">
+          <h2 class="section-title" style="font-size:1.2rem;">สรุปผลการฝึก (Round Summary)</h2>
+          <div class="summary-stats">
+            <div class="stat-tile">
+              <div class="stat-value" id="sumAccuracy" style="color:var(--correct);">0%</div>
+              <div class="stat-label">ความแม่นยำ</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-value" id="sumScore" style="color:var(--accent);">0</div>
+              <div class="stat-label">คะแนนรวม</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-value" id="sumCombo" style="color:var(--amber);">0</div>
+              <div class="stat-label">คอมโบสูงสุด</div>
+            </div>
+          </div>
+
+          <div id="missedSection" class="hidden" style="margin-top:14px;">
+            <h3 class="section-title" style="font-size:0.94rem; color:var(--wrong);">คำที่ตอบผิดในรอบนี้ (<span id="missedCountText">0</span> คำ)</h3>
+            <div id="missedList"></div>
+          </div>
+
+          <div id="perfectBanner" class="inline-alert hidden" style="background:var(--correct-soft); border-color:var(--correct); text-align:center;">
+            🎉 ยอดเยี่ยมมาก! ตอบถูกครบทุกข้อในรอบนี้!
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:9px; margin-top:16px;">
+            <button id="retryMissedBtn" type="button" class="btn btn-danger" style="flex:1 1 190px;">ทวนเฉพาะคำที่ผิด</button>
+            <button id="playAgainBtn" type="button" class="btn btn-primary" style="flex:1 1 190px;">เล่นรอบใหม่</button>
+            <button id="backToSetupBtn" type="button" class="btn btn-secondary btn-full">กลับหน้าตั้งค่า</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: VOCAB BROWSER (PAGINATED 30/PAGE) ==================== -->
+    <section id="tab-vocab" class="tab-panel hidden">
+      <div class="card">
+        <div class="section-title">
+          <span>คลังคำศัพท์ JLPT N3 (<span id="vocabFilteredCount">300</span> คำ)</span>
+          <span class="badge badge-accent" id="vocabPageBadge">หน้า 1 / 10</span>
+        </div>
+
+        <div class="vocab-controls">
+          <input id="vocabSearchInput" type="search" class="input-field" placeholder="ค้นหา คันจิ, ฮิรางานะ, ไทย, English..." autocomplete="off">
+          <select id="vocabDeckSelect" class="select-field" aria-label="กรองตามชุดคำศัพท์"></select>
+        </div>
+
+        <div class="chip-group" id="vocabStatusFilter">
+          <button type="button" class="chip selected" data-vfilter="all">ทั้งหมด</button>
+          <button type="button" class="chip" data-vfilter="unmastered">ยังไม่จำ</button>
+          <button type="button" class="chip" data-vfilter="mastered">จำได้แล้ว</button>
+          <button type="button" class="chip" data-vfilter="weak">ผิดบ่อย</button>
+          <button type="button" class="chip" data-vfilter="bookmarked">บุ๊กมาร์ก ★</button>
+        </div>
+      </div>
+
+      <div class="pagination-bar" id="topPagination"></div>
+      <div id="vocabListContainer"></div>
+      <div class="pagination-bar" id="bottomPagination"></div>
+    </section>
+
+    <!-- ==================== TAB 3: STATS & DATA ==================== -->
+    <section id="tab-stats" class="tab-panel hidden">
+      <div class="card">
+        <h2 class="section-title">ความคืบหน้ารวม (Mastery Progress)</h2>
+        <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px;">
+          <span style="font-size:1.45rem; font-weight:700;" id="statMasteredRatio">0 / 300 คำ</span>
+          <span style="font-size:0.95rem; font-weight:700; color:var(--correct);" id="statMasteredPct">0%</span>
+        </div>
+        <div class="progress-track" style="height:12px;">
+          <div id="statMasteredBar" class="progress-fill" style="background:var(--correct); transform:scaleX(0);"></div>
+        </div>
+
+        <div class="summary-stats" style="margin-top:14px;">
+          <div class="stat-tile">
+            <div class="stat-value" id="statAccuracy" style="color:var(--accent);">0%</div>
+            <div class="stat-label">ความแม่นยำรวม</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-value" id="statBestCombo" style="color:var(--amber);">0</div>
+            <div class="stat-label">คอมโบสูงสุด</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-value" id="statWeakCount" style="color:var(--wrong);">0</div>
+            <div class="stat-label">คำที่ผิดบ่อย</div>
+          </div>
+        </div>
+
+        <button id="quickLaunchWeakBtn" type="button" class="btn btn-amber btn-full" style="margin-top:6px;">
+          🔥 ทวนคำที่ผิดบ่อยทันที
+        </button>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">ความคืบหน้าแยกตาม 10 ชุดคำศัพท์ (Deck 1–10)</h2>
+        <div id="deckStatsList"></div>
+      </div>
+
+      <div class="card" id="weakWordsCard">
+        <h2 class="section-title">รายการคำที่ตอบผิดบ่อย</h2>
+        <div id="weakWordsPreview"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">จัดการข้อมูล &amp; สำรองข้อมูล</h2>
+        <div style="display:flex; flex-wrap:wrap; gap:9px;">
+          <button id="openImportExportBtn" type="button" class="btn btn-secondary" style="flex:1 1 200px;">⇅ นำเข้า / ส่งออก (JSON / CSV)</button>
+          <button id="openResetBtn" type="button" class="btn btn-danger" style="flex:1 1 160px;">รีเซ็ตสถิติ</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MOBILE BOTTOM NAV ==================== -->
+  <nav class="mobile-nav" aria-label="เมนูด้านล่าง">
+    <button class="nav-btn active" data-tab="play" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>
+      <span>เล่นเกม</span>
+    </button>
+    <button class="nav-btn" data-tab="vocab" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+      <span>คลัง 300 คำ</span>
+    </button>
+    <button class="nav-btn" data-tab="stats" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+      <span>สถิติ</span>
+    </button>
+  </nav>
+
+  <!-- ==================== MODAL & TOAST ==================== -->
+  <div id="modalOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-box" id="modalContent"></div>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* ==========================================================================
+       1. DECK METADATA (10 BALANCED DECKS OF 30 WORDS EACH = 300 WORDS)
+       ========================================================================== */
+    const DECK_NAMES = {
+      1: "Deck 1: การเมือง สังคม และกฎหมาย",
+      2: "Deck 2: การทำงาน ธุรกิจ และเศรษฐกิจ",
+      3: "Deck 3: การสื่อสาร อธิบาย และข้อมูล",
+      4: "Deck 4: การคิด วิเคราะห์ และผลการกระทำ",
+      5: "Deck 5: การเปลี่ยนแปลง สภาพ และปริมาณ",
+      6: "Deck 6: ชีวิตประจำวัน บ้าน และการเดินทาง",
+      7: "Deck 7: ความสัมพันธ์ อารมณ์ และบุคลิก",
+      8: "Deck 8: เวลา สถานที่ ธรรมชาติ และสิ่งแวดล้อม",
+      9: "Deck 9: คำกริยา N3 ที่ออกสอบบ่อย",
+      10: "Deck 10: คำคุณศัพท์ คำวิเศษณ์ และคำฮิต JLPT N3"
+    };
+
+    /* ==========================================================================
+       2. EXACTLY 300 UNIQUE HIGH-FREQUENCY JLPT N3 VOCABULARY WORDS
+       Format: [w, r, th, en, d, s, t]
+       Every example sentence `s` contains the exact string `w` for clean masking.
+       ========================================================================== */
+    const RAW_VOCAB = [
+      // ==================== DECK 1 (1-30): การเมือง สังคม และกฎหมาย ====================
+      ["政治","せいじ","การเมือง, การปกครอง","politics, government",1,"彼は日本の政治について研究している。","治 ในคำนี้อ่าน じ (ไม่ใช่ ち เหมือน 治療)"],
+      ["会議","かいぎ","การประชุม","meeting, conference",1,"明日の会議は午前十時から始まる。","議 อ่านเสียงขุ่น ぎ ไม่ใช่ き ระวังสับสนกับ 会場"],
+      ["市民","しみん","พลเมือง, ชาวเมือง","citizen, townspeople",1,"この公園は多くの市民に利用されている。","แยกกับ 国民 (คนทั้งประเทศ) และ 住民 (ผู้อยู่อาศัย)"],
+      ["法律","ほうりつ","กฎหมาย","law, legislation",1,"すべての国民は法律を守らなければならない。","法 อ่านเสียงยาว ほう (ไม่ใช่ ほりつ) 律 อ่าน りつ"],
+      ["選挙","せんきょ","การเลือกตั้ง","election",1,"来月の日曜日に市長の選挙が行われる。","挙 อ่านเสียงสั้น きょ (ไม่ใช่ きょう) มักใช้กับ 投票 (ลงคะแนน)"],
+      ["戦争","せんそう","สงคราม","war",1,"二度と戦争が起きないように願っている。","争 อ่านเสียงยาว そう คู่ตรงข้ามคือ 平和"],
+      ["平和","へいわ","สันติภาพ, ความสงบสุข","peace, harmony",1,"世界中の人々が平和を望んでいる。","平 อ่าน へい (ไม่ใช่ びょう เหมือน 平等) ใช้เป็นคุณศัพท์ な ได้"],
+      ["権利","けんり","สิทธิ, สิทธิ์","right, privilege",1,"誰にでも教育を受ける権利がある。","คู่ตรงข้ามคือ 義務 (หน้าที่) ระวังสับสนเสียงกับ 権力 (อำนาจ)"],
+      ["制度","せいど","ระบบ, ระบอบ","system, institution",1,"来年から新しい保険の制度が始まる。","ระวังสับสนกับ 程度 (ระดับ) และ 態度 (ท่าที)"],
+      ["国際","こくさい","ระหว่างประเทศ, นานาชาติ","international",1,"この都市では国際的な会議がよく開かれる。","際 อ่าน さい (ไม่ใช่ ざい) ระวังสับสนกับ 国内"],
+      ["社会","しゃかい","สังคม","society, public",1,"大学を卒業して、来年から社会に出る。","社 อ่านเสียงสั้น しゃ (ไม่ใช่ しゃあ) ออกคู่ 社会人 บ่อย"],
+      ["規則","きそく","กฎระเบียบ, ข้อบังคับ","rule, regulation",1,"学校の規則を守って生活してください。","ใช้คู่กับ 守る (รักษา) หรือ 破る (ฝ่าฝืน) เสียง そく ไม่ใช่ ぞく"],
+      ["警察","けいさつ","ตำรวจ","police",1,"財布を落としたので、すぐ警察に届けた。","警 อ่านเสียงยาว けい 察 อ่าน さつ (ไม่ใช่ ざつ)"],
+      ["犯罪","はんざい","อาชญากรรม","crime, offense",1,"この地域では近年、犯罪が減っている。","罪 อ่านเสียงขุ่น ざい (ไม่ใช่ さい) ระวังสับสนกับ 犯人 (คนร้าย)"],
+      ["裁判","さいばん","การพิจารณาคดีในศาล","trial, judgment",1,"その事件の裁判は来週から始まる。","判 อ่านเสียงขุ่น ばん ในคำนี้ (ต่างจาก 判断 はんだん)"],
+      ["国民","こくみん","ประชาชนของประเทศ","nation, citizens",1,"新しい税金について国民の意見が分かれた。","国 อ่าน こく ไม่เกิดเสียงกักเป็น こっみん"],
+      ["政府","せいふ","รัฐบาล","government",1,"政府は新しい経済政策を発表した。","府 อ่าน ふ (ไม่ใช่ ぶ) ระวังสับสนเสียงกับ 生物"],
+      ["首都","しゅと","เมืองหลวง","capital city",1,"日本の首都は東京で、人口がとても多い。","都 อ่าน と (ไม่ใช่ つ หรือ みやこ) เสียงสั้นทั้งคู่"],
+      ["官庁","かんちょう","หน่วยงานราชการ, กระทรวง","government office",1,"この辺りには国の官庁が集まっている。","庁 อ่านเสียงยาว ちょう (ไม่ใช่ ちょ)"],
+      ["反対","はんたい","คัดค้าน, ตรงกันข้าม","opposition, opposite",1,"新しい計画に反対する人は少なかった。","ใช้คำช่วย に (計画に反対する) คู่ตรงข้ามคือ 賛成"],
+      ["賛成","さんせい","เห็นด้วย, สนับสนุน","approval, agreement",1,"彼の提案に全員が賛成した。","ใช้คำช่วย に เช่น 意見に賛成する เสียง 成 คือ せい"],
+      ["議論","ぎろん","การถกเถียง, อภิปราย","argument, discussion",1,"環境問題について熱心に議論した。","議 อ่าน ぎ (ไม่ใช่ き) 論 อ่าน ろん"],
+      ["意見","いけん","ความคิดเห็น","opinion, view",1,"会議で自分の意見をはっきり言った。","ระวังเสียง けん ไม่ใช่ げん ใช้คู่กับ 意見を言う/述べる"],
+      ["責任","せきにん","ความรับผิดชอบ","responsibility, duty",1,"自分の行動には自分で責任を持つべきだ。","วลีฮิต: 責任を持つ (มีความรับผิดชอบ) / 責任を取る (รับผิดชอบความผิด)"],
+      ["義務","ぎむ","หน้าที่, พันธะ","duty, obligation",1,"大人には税金を納める義務がある。","มักออกคู่กับ 権利 (สิทธิ) 務 อ่าน む ไม่ใช่ ぶ"],
+      ["自由","じゆう","อิสระ, เสรีภาพ","freedom, liberty",1,"ここでは好きな席に自由に座っていい。","由 อ่านเสียงยาว ゆう (ไม่ใช่ ゆ) เป็นทั้งคำนามและคุณศัพท์ な"],
+      ["平等","びょうどう","ความเท่าเทียม, เสมอภาค","equality, fairness",1,"法律の前ではすべての人が平等だ。","กับดักเสียงอ่าน! 平 ในคำนี้อ่าน びょう (ไม่ใช่ へい) และ 等 อ่าน どう"],
+      ["災害","さいがい","ภัยพิบัติ","disaster, calamity",1,"地震などの災害に備えて水を準備する。","害 อ่าน がい (ไม่ใช่ かい) มักคู่กับ 避難 (อพยพ)"],
+      ["被害","ひがい","ความเสียหาย, เคราะห์ร้าย","damage, harm",1,"強い台風で農作物に大きな被害が出た。","ถูกกระทำใช้ 被害を受ける/被害に遭う ระวังเสียง ひ (ไม่ใช่ び)"],
+      ["対策","たいさく","มาตรการรับมือ","measure, countermeasure",1,"夏が来る前に熱中症の対策を立てる。","วลีฮิต: 対策を立てる (วางมาตรการ) / 対策を取る"],
+
+      // ==================== DECK 2 (31-60): การทำงาน ธุรกิจ และเศรษฐกิจ ====================
+      ["経済","けいざい","เศรษฐกิจ","economy, economics",2,"大学では日本の経済を勉強している。","済 อ่านเสียงขุ่น ざい (ไม่ใช่ さい) ระวังสับสนคันจิกับ 経験"],
+      ["事務","じむ","งานธุรการ, งานเอกสาร","office work, clerical work",2,"新しい会社では事務の仕事を担当している。","事 อ่าน じ 務 อ่าน む (ไม่ใช่ しむ หรือ じぶ)"],
+      ["事務所","じむしょ","สำนักงาน, ออฟฟิศ","office, bureau",2,"会社の事務所は駅から歩いて五分の場所にある。","所 อ่าน しょ (ไม่ใช่ じょ) เป็นคำ 3 คันจิที่ออกบ่อย"],
+      ["職業","しょくぎょう","อาชีพ","occupation, profession",2,"アンケートに年齢と職業を記入してください。","業 อ่านเสียงยาว ぎょう (ไม่ใช่ ぎょ) 職 อ่าน しょく"],
+      ["勤務","きんむ","การปฏิบัติงาน, เข้าเวร","service, duty, work",2,"兄は都内の銀行に勤務している。","勤 อ่าน きん (ไม่ใช่ ぎん) ใช้กับ に (会社に勤務する)"],
+      ["営業","えいぎょう","การขาย, การเปิดทำการ","business, sales, operation",2,"この店は夜十時まで営業している。","ใช้ได้ทั้ง 'เปิดทำการร้าน' และ 'ฝ่ายขาย (営業部)'"],
+      ["出張","しゅっちょう","การไปทำงานต่างจังหวัด/ต่างประเทศ","business trip",2,"来週の月曜日から三日間、大阪へ出張する。","เกิดเสียงกัก 出 (しゅつ) + 張 (ちょう) → しゅっちょう!"],
+      ["連絡","れんらく","การติดต่อสื่อสาร","contact, get in touch",2,"駅に着いたら、すぐ私に連絡してください。","ใช้กับ に (私に連絡する) ระวังสับสนกับ 連続 (ต่อเนื่อง)"],
+      ["報告","ほうこく","การรายงาน","report, information",2,"出張から戻ったら、すぐ部長に報告する。","กฎทำงานญี่ปุ่น 報連相 (報告・連絡・相談) เสียง ほう ยาว"],
+      ["相談","そうだん","การปรึกษาหารือ","consultation, advice",2,"将来の進路について先生に相談した。","相 อ่าน そう (ไม่ใช่ あい) 談 อ่าน だん"],
+      ["確認","かくにん","การตรวจสอบยืนยัน","confirmation, verification",2,"メールを送る前に間違いがないか確認する。","คำเกรด S ที่ออกบ่อยมาก! ไม่เกิดเสียงกัก อ่าน かくにん (ไม่ใช่ かっにん)"],
+      ["決定","けってい","การตัดสินใจ, กำหนด","decision, determination",2,"会議の日時はまだ決定していない。","เสียงกัก 決 (けつ) + 定 (てい) → けってい (ไม่ใช่ けつじょう)"],
+      ["予定","よてい","กำหนดการ, แผนการ","schedule, plan",2,"今週末の予定はもう決まりましたか。","แยกกับ 予約 (การจอง) 予定 คือตารางแผนการ เสียงสั้น よてい"],
+      ["予約","よやく","การจอง","reservation, booking",2,"人気のレストランなので一週間前に予約した。","ใช้กับโรงแรม ร้านอาหาร ตั๋ว ระวังเสียง よやく (ไม่ใช่ ようやく)"],
+      ["準備","じゅんび","การเตรียมตัว, เตรียมการ","preparation",2,"旅行の準備はもう全部終わりましたか。","備 อ่านเสียงขุ่น び (ไม่ใช่ ひ) และ 準 อ่าน じゅん (ไม่ใช่ しゅん)"],
+      ["参加","さんか","การเข้าร่วม","participation, joining",2,"今度のボランティア活動に参加するつもりだ。","ใช้กับ に (会議に参加する) เสียง 加 คือ か (ไม่ใช่ が)"],
+      ["担当","たんとう","การรับผิดชอบดูแล (หน้าที่)","being in charge of",2,"私が新しいプロジェクトを担当することになった。","当 อ่านเสียงยาว とう (ไม่ใช่ どう) มักพบคำว่า 担当者 (ผู้รับผิดชอบ)"],
+      ["受付","うけつけ","แผนกต้อนรับ, การรับลงทะเบียน","reception desk",2,"建物に入ったら、まず受付で名前を書いてください。","กับดักการอ่าน! อ่านเสียง Kun ทั้งคู่ うけつけ (ไม่ใช่ じゅふ)"],
+      ["収入","しゅうにゅう","รายได้, รายรับ","income, revenue",2,"毎月の収入と支出をノートに書いている。","เสียงยาวทั้งคู่ しゅうにゅう คู่ตรงข้ามคือ 支出 (รายจ่าย)"],
+      ["費用","ひよう","ค่าใช้จ่าย","cost, expense",2,"留学にはかなりの費用がかかる。","ใช้คู่กับ 費用がかかる (มีค่าใช้จ่าย) เสียง よう ยาว"],
+      ["消費","しょうひ","การบริโภค, การใช้จ่าย","consumption, spending",2,"夏はエアコンを使うので電気の消費が増える。","มักออกคู่ 消費税 (ภาษีมูลค่าเพิ่ม) 消 อ่าน しょう (ไม่ใช่ しょ)"],
+      ["資源","しげん","ทรัพยากร","resources",2,"限られた資源を大切に使わなければならない。","資 อ่าน し (ไม่ใช่ じ) 源 อ่าน げん (ไม่ใช่ けん)"],
+      ["資料","しりょう","เอกสารประกอบ, ข้อมูลอ้างอิง","materials, data",2,"会議の前にこの資料を十部コピーしてください。","แยกกับ 書類 (แบบฟอร์ม/เอกสารทางการ) เสียง 料 คือ りょう"],
+      ["契約","けいやく","สัญญา (ทางกฎหมาย/ธุรกิจ)","contract, agreement",2,"内容をよく読んでから契約を結んだ。","วลีฮิต: 契約を結ぶ (ทำสัญญา) 契 อ่าน けい"],
+      ["給料","きゅうりょう","เงินเดือน","salary, wages",2,"今月の給料が入ったら新しい靴を買う。","เสียงยาวทั้งคู่ きゅうりょう ระวังสับสนเสียงกับ 飲料 (เครื่องดื่ม)"],
+      ["貿易","ぼうえき","การค้าระหว่างประเทศ","foreign trade",2,"日本は多くの国と貿易を行っている。","กับดักเสียงอ่าน! 易 อ่าน えき (ไม่ใช่ い) และ 貿 อ่าน ぼう"],
+      ["産業","さんぎょう","อุตสาหกรรม","industry",2,"この町の主な産業は農業と観光業だ。","産 อ่าน さん 業 อ่าน ぎょう ระวังสับสนกับ 生産"],
+      ["生産","せいさん","การผลิต","production, manufacture",2,"この工場では毎日千台の車を生産している。","生 อ่าน せい (ไม่ใช่ しょう) 産 อ่าน さん (ไม่ใช่ ざん)"],
+      ["利益","りえき","ผลกำไร, ผลประโยชน์","profit, benefit",2,"新しい商品が売れて会社の利益が増えた。","益 อ่าน えき (ไม่ใช่ やく) ใช้กับ 利益を上げる (ทำกำไร)"],
+      ["輸出","ゆしゅつ","การส่งออก","export",2,"日本は自動車を世界各国へ輸出している。","輸 อ่านเสียงสั้น ゆ (ไม่ใช่ ゆう!) คู่ตรงข้ามคือ 輸入 (ゆにゅう นำเข้า)"],
+
+      // ==================== DECK 3 (61-90): การสื่อสาร อธิบาย และข้อมูล ====================
+      ["説明","せつめい","การอธิบาย","explanation",3,"先生の分かりやすい説明のおかげで理解できた。","ไม่เกิดเสียงกัก อ่าน せつめい (ไม่ใช่ せっめい) 明 อ่าน めい"],
+      ["発表","はっぴょう","การประกาศ, การนำเสนอ","announcement, presentation",3,"明日の授業で調査の結果を発表する。","เสียงกัก + ฮันดาคุอง: はつ + ひょう → はっぴょう (ไม่ใช่ はつひょう)"],
+      ["表現","ひょうげん","การแสดงออก, สำนวนภาษา","expression, representation",3,"自分の気持ちを言葉で表現するのは難しい。","現 อ่าน げん (ไม่ใช่ けん) ระวังสับสนกับ 発表"],
+      ["広告","こうこく","โฆษณา","advertisement",3,"駅のホームに新しい映画の広告が出ている。","広 อ่าน こう (เสียงยาว) 告 อ่าน こく (ไม่ใช่ ごく)"],
+      ["記事","きじ","บทความ, ข่าวในสื่อ","article, news story",3,"今朝の新聞でおもしろい記事を読んだ。","ระวังสับสนกับ 記録 (บันทึก) และ 日記 (ไดอารี่) 事 อ่าน じ"],
+      ["情報","じょうほう","ข้อมูล, ข่าวสาร","information, news",3,"インターネットで旅行の情報を集めている。","เสียงยาวทั้งคู่ じょうほう (ไม่ใช่ じょほ) มักคู่กับ 集める"],
+      ["放送","ほうそう","การออกอากาศ, แพร่ภาพกระจายเสียง","broadcasting",3,"そのドラマは毎週日曜日の夜に放送される。","เสียงยาวทั้งคู่ ほうそう (ไม่ใช่ ほそ)"],
+      ["通信","つうしん","การสื่อสารโทรคมนาคม, การส่งข้อมูล","communication, correspondence",3,"山の中では携帯電話の通信が不安定になる。","通 อ่านเสียงยาว つう มักพบใน 通信販売 (ช้อปปิ้งออนไลน์/สั่งซื้อทางไปรษณีย์)"],
+      ["翻訳","ほんやく","การแปลเอกสาร (ลายลักษณ์อักษร)","translation (written)",3,"この日本の小説は十か国語に翻訳されている。","แยกให้ชัด: 翻訳 = แปลงานเขียน / 通訳 = ล่ามแปลคำพูด"],
+      ["通訳","つうやく","ล่าม, การแปลคำพูด","interpretation, interpreter",3,"国際会議で英語と日本語の通訳をした。","通 อ่านเสียงยาว つう 訳 อ่าน やく"],
+      ["返事","へんじ","การตอบกลับ, คำตอบรับ","reply, answer",3,"名前を呼ばれたら大きな声で返事をしてください。","กับดัก! 事 ในคำนี้อ่าน じ (へんじ) ใช้กับจดหมาย อีเมล หรือเสียงเรียก"],
+      ["質問","しつもん","คำถาม","question, inquiry",3,"分からないことがあったら何でも質問してください。","ไม่เกิดเสียงกัก อ่าน しつもん (ไม่ใช่ しっもん)"],
+      ["回答","かいとう","คำตอบ (ทางการ/แบบสอบถาม)","reply, response",3,"アンケートの回答は金曜日までにお願いします。","แยกกับ 解答 (เฉลยโจทย์ข้อสอบ) 回答 ใช้กับแบบสอบถาม/คำขอ"],
+      ["伝言","でんごん","การฝากข้อความ","verbal message",3,"部長は外出中なので、伝言をお願いできますか。","言 อ่านเสียงขุ่น ごん (ไม่ใช่ げん หรือ こと) 伝 อ่าน でん"],
+      ["案内","あんない","การนำทาง, การแนะนำสถานที่","guidance, showing around",3,"日本に来た友達を京都へ案内した。","内 อ่าน ない เสียงสั้น ระวังเขียนสลับคันจิกับ 安全"],
+      ["紹介","しょうかい","การแนะนำ (คน/สิ่งของ)","introduction",3,"友達に新しいアルバイト先を紹介してもらった。","紹 อ่าน しょう (เสียงยาว) 介 อ่าน かい"],
+      ["招待","しょうたい","การเชิญ (งานเลี้ยง/งานแต่ง)","invitation",3,"親友の結婚式に招待されてとても嬉しい。","待 อ่าน たい (ไม่ใช่ だい) ระวังสับสนกับ 紹介"],
+      ["挨拶","あいさつ","การทักทาย","greeting, salutation",3,"朝、会社の人と会ったら明るく挨拶をする。","คำสำคัญ N3 ที่ออกสอบทั้งรูปคันจิและฮิรางานะ อ่าน あいさつ"],
+      ["会話","かいわ","บทสนทนา","conversation",3,"毎日日本語で会話の練習をしている。","話 อ่าน わ (ไม่ใช่ はなし) ในคำประสม"],
+      ["演説","えんぜつ","การกล่าวสุนทรพจน์, ปราศรัย","speech, address",3,"選挙の前に駅前で候補者が演説していた。","กับดักเสียงขุ่น! 説 หลัง ん อ่าน ぜつ (ไม่ใช่ せつ เหมือน 説明)"],
+      ["指示","しじ","คำสั่ง, การชี้แนะ","instruction, direction",3,"地震のときは係員の指示に従ってください。","示 อ่านเสียงขุ่น じ (ไม่ใช่ し) พ้องเสียงกับ 支持 (สนับสนุน)"],
+      ["話題","わだい","หัวข้อสนทนา, ประเด็นฮิต","topic, subject",3,"その映画は今、若者の間で大きな話題になっている。","วลีฮิต: 話題になる (กลายเป็นกระแส/หัวข้อพูดคุย) 話 อ่าน わ"],
+      ["物語","ものがたり","เรื่องเล่า, นิทาน, นิยาย","story, tale",3,"この本は古い時代の不思議な物語だ。","อ่านเสียง Kun ผสมกัน もの+がたり (語 เปลี่ยนเป็นเสียงขุ่น が)"],
+      ["記号","きごう","สัญลักษณ์, เครื่องหมาย","symbol, sign, mark",3,"地図の上の記号の意味を覚えた。","号 อ่านเสียงยาว ごう (ไม่ใช่ こ)"],
+      ["書類","しょるい","เอกสาร (ทางการ/แบบฟอร์ม)","documents, paperwork",3,"申し込む前に必要な書類をそろえてください。","類 อ่าน るい ระวังแยกกับ 資料 (เอกสารประกอบการบรรยาย)"],
+      ["記録","きろく","บันทึก, สถิติ","record, documentation",3,"毎日の運動時間と体重をノートに記録する。","แยกให้ชัดกับ 記憶 (ความทรงจำในสมอง) 録 อ่าน ろく"],
+      ["記憶","きおく","ความทรงจำ","memory, recollection",3,"子供のころの記憶がだんだん薄れてきた。","億 (ร้อยล้าน) vs 憶 (ความทรงจำ — มี 忄 ด้านซ้าย) อ่าน きおく"],
+      ["記入","きにゅう","การกรอกข้อมูลลงแบบฟอร์ม","filling in a form",3,"この紙に氏名と住所を記入してください。","入 อ่านเสียงยาว にゅう มักพบในแบบฟอร์มราชการและใบสมัคร"],
+      ["提出","ていしゅつ","การยื่นส่ง (รายงาน/เอกสาร)","submission, handing in",3,"レポートの提出は来週の月曜日までだ。","วลีฮิต: レポートを提出する 提 อ่าน てい (ไม่ใช่ だい)"],
+      ["申請","しんせい","การยื่นคำร้อง (วีซ่า/สิทธิ์)","application, petition",3,"市役所で新しいカードの申請をしてきた。","請 อ่าน せい (ไม่ใช่ しょう) ใช้กับเรื่องราชการ วีซ่า ใบอนุญาต"],
+
+      // ==================== DECK 4 (91-120): การคิด วิเคราะห์ และผลการกระทำ ====================
+      ["解決","かいけつ","การแก้ไขปัญหา","solution, settlement",4,"みんなで話し合ってようやく問題が解決した。","ใช้ได้ทั้งอกรรมและสกรรม (問題が解決する / 問題を解決する)"],
+      ["理解","りかい","ความเข้าใจ","understanding, comprehension",4,"相手の立場を理解しようと努力した。","解 อ่าน かい (ไม่ใช่ げ) เป็นคำทางการกว่า 分かる"],
+      ["判断","はんだん","การตัดสินใจ, การวินิจฉัย","judgment, decision",4,"状況をよく見て冷静に判断する必要がある。","判 อ่าน はん 断 อ่าน だん (ไม่ใช่ はんたん)"],
+      ["認識","にんしき","การรับรู้, ความตระหนัก","recognition, awareness",4,"この問題の重要性をしっかり認識すべきだ。","認 อ่าน にん (ไม่ใช่ じん) 識 อ่าน しき"],
+      ["想像","そうぞう","จินตนาการ","imagination",4,"十年後の自分の姿を想像してみた。","เสียงยาวทั้งคู่ そうぞう ระวังสับสนกับ 予想 (คาดการณ์)"],
+      ["予想","よそう","การคาดการณ์, ทำนาย","expectation, forecast",4,"試合の結果は私の予想どおりだった。","予 อ่านเสียงสั้น よ 想 อ่านเสียงยาว そう (ไม่ใช่ ようそう)"],
+      ["期待","きたい","ความคาดหวัง","expectation, anticipation",4,"新しい選手の活躍を期待している。","待 อ่าน たい (ไม่ใช่ だい) วลีฮิต: 期待にこたえる (ตอบสนองความคาดหวัง)"],
+      ["希望","きぼう","ความหวัง, ความปรารถนา","hope, wish, desire",4,"希望の仕事に就くために資格を取った。","望 อ่าน ぼう (เสียงยาว) ใช้ได้ทั้งความหวังและความต้องการ (希望日時)"],
+      ["計画","けいかく","แผนการ, การวางแผน","plan, project",4,"夏休みの旅行の計画を立てている。","วลีฮิต: 計画を立てる (วางแผน) 画 อ่าน かく (ไม่ใช่ が)"],
+      ["目的","もくてき","จุดประสงค์, เป้าหมายหลัก","purpose, aim",4,"日本へ来た目的は日本語を学ぶことだ。","แยกกับ 目標 (เป้าหมายตัวเลข/คะแนน) เสียง もくてき"],
+      ["目標","もくひょう","เป้าหมาย (ที่ตั้งไว้เพื่อไปให้ถึง)","goal, target",4,"今年の目標はJLPTのN3に合格することだ。","標 อ่าน ひょう (เสียงยาว) วลีฮิต: 目標を達成する"],
+      ["理由","りゆう","เหตุผล","reason, motive",4,"遅刻した理由を先生に説明した。","由 อ่านเสียงยาว ゆう แยกกับ 原因 (สาเหตุของเรื่องลบ/อุบัติเหตุ)"],
+      ["原因","げんいん","สาเหตุ","cause, origin",4,"電車が遅れた原因を駅員に聞いた。","มักใช้กับปัญหา อุบัติเหตุ โรค เสียง げんいん (ไม่ใช่ けんいん)"],
+      ["結果","けっか","ผลลัพธ์","result, outcome",4,"テストの結果は来週の月曜日に発表される。","เสียงกัก! 結 (けつ) + 果 (か) → けっか (ไม่ใช่ けつか)"],
+      ["影響","えいきょう","อิทธิพล, ผลกระทบ","influence, effect",4,"スマホの使いすぎは睡眠に悪い影響を与える。","วลีฮิต: 影響を与える (ส่งผลต่อ) / 影響を受ける (ได้รับผลกระทบ)"],
+      ["効果","こうか","ผลลัพธ์ที่ได้ผล, ประสิทธิภาพ","effect, effectiveness",4,"この薬は風邪にすぐ効果があるそうだ。","มักใช้กับยา การออกกำลังกาย การโฆษณา เสียง こうか"],
+      ["関係","かんけい","ความสัมพันธ์, ความเกี่ยวข้อง","relationship, connection",4,"この問題は私たちの生活に深い関係がある。","係 อ่าน けい (ไม่ใช่ かかり) มักใช้ 関係がある/関係ない"],
+      ["関連","かんれん","ความเชื่อมโยง, เกี่ยวเนื่อง","relation, association",4,"このニュースに関連する資料を調べた。","連 อ่าน れん ใช้ในภาษาข่าวและรายงาน (関連する)"],
+      ["比較","ひかく","การเปรียบเทียบ","comparison",4,"二つの商品の値段と品質を比較して買う。","比 อ่านเสียงสั้น ひ 較 อ่าน かく (ไม่ใช่ びかく)"],
+      ["調査","ちょうさ","การสำรวจ, สืบสวน","investigation, survey",4,"警察が事故の原因を詳しく調査している。","調 อ่าน ちょう (เสียงยาว) แยกกับ 検査 (ตรวจสุขภาพ/เช็กเครื่อง)"],
+      ["研究","けんきゅう","การวิจัย","research, study",4,"大学でAIについての研究をしている。","究 อ่านเสียงยาว きゅう ระวังสับสนกับ 練習 (ฝึกฝน)"],
+      ["実験","じっけん","การทดลอง (วิทยาศาสตร์)","experiment",4,"理科の授業で電気の実験を行った。","เสียงกัก! 実 (じつ) + 験 (けん) → じっけん (ไม่ใช่ じつけん)"],
+      ["発見","はっけん","การค้นพบ","discovery",4,"古い地図の中から新しい島を発見した。","เสียงกัก! 発 (はつ) + 見 (けん) → はっけん แยกกับ 発明 (ประดิษฐ์)"],
+      ["発明","はつめい","การประดิษฐ์คิดค้น","invention",4,"電気の発明によって人々の生活は大きく変わった。","ไม่เกิดเสียงกัก! อ่าน はつめい (ต่างจาก 発見 はっけん)"],
+      ["証明","しょうめい","การพิสูจน์, การรับรอง","proof, certification",4,"この書類で本人の住所を証明できる。","มักพบคำว่า 証明書 (ใบรับรอง) 証 อ่าน しょう (เสียงยาว)"],
+      ["確実","かくじつ","แน่นอน, ชัวร์, มั่นใจได้","certain, reliable",4,"毎日コツコツ練習すれば確実に上達する。","ไม่เกิดเสียงกัก อ่าน かくじつ เป็นคุณศัพท์ な"],
+      ["検討","けんとう","การพิจารณาตรวจสอบอย่างละเอียด","examination, consideration",4,"その提案については社内で検討します。","คำธุรกิจยอดฮิต ใช้เวลาจะบอกว่า 'จะขอนำไปพิจารณา' เสียง とう ยาว"],
+      ["工夫","くふう","การดัดแปลงพลิกแพลง, ความคิดสร้างสรรค์","device, ingenuity",4,"限られた時間で効率よく勉強できるように工夫した。","กับดักเสียงอ่าน! 工 อ่านเสียงสั้น く (ไม่ใช่ こう) และ 夫 อ่าน ふう"],
+      ["努力","どりょく","ความพยายาม","effort, endeavor",4,"毎日努力したおかげで夢がかなった。","努 อ่าน ど (ไม่ใช่ と) 力 อ่าน りょく (ไม่ใช่ りき)"],
+      ["成功","せいこう","ความสำเร็จ","success, achievement",4,"長い準備のおかげでイベントは大成功だった。","คู่ตรงข้ามคือ 失敗 (しっぱい) เสียง せいこう (ไม่ใช่ せいごう)"],
+
+      // ==================== DECK 5 (121-150): การเปลี่ยนแปลง สภาพ และปริมาณ ====================
+      ["変化","へんか","การเปลี่ยนแปลง","change, transformation",5,"季節の変化によって体調をくずしやすい。","化 อ่าน か (ไม่ใช่ が หรือ け) ระวังสับสนกับ 文化"],
+      ["変更","へんこう","การเปลี่ยนแปลงแก้ไข (กำหนดการ/แผน)","change, modification",5,"都合により会議の時間を変更いたします。","ต่างจาก 変化 (เปลี่ยนเองตามธรรมชาติ) 変更 คือคนตั้งใจเปลี่ยนตาราง/แผน"],
+      ["増加","ぞうか","การเพิ่มขึ้น","increase, growth",5,"近年、日本を訪れる観光客が増加している。","増 อ่านเสียงขุ่น+ยาว ぞう (ไม่ใช่ そう) คู่ตรงข้ามคือ 減少"],
+      ["減少","げんしょう","การลดลง","decrease, reduction",5,"少子化により子どもの数が減少している。","減 อ่าน げん 少 อ่าน しょう (เสียงยาว)"],
+      ["成長","せいちょう","การเจริญเติบโต","growth, development",5,"久しぶりに会った甥の成長に驚いた。","長 อ่าน ちょう (เสียงยาว) ใช้ได้ทั้งคน พืช และเศรษฐกิจ"],
+      ["発展","はってん","การพัฒนา, ความเจริญก้าวหน้า","development, expansion",5,"この地域は観光地として大きく発展した。","เสียงกัก! 発 (はつ) + 展 (てん) → はってん (ไม่ใช่ はつてん)"],
+      ["進歩","しんぽ","ความก้าวหน้า, วิวัฒนาการ","progress, advancement",5,"科学技術の進歩で生活がとても便利になった。","กับดักเสียงฮันดาคุอง! 歩 หลัง ん อ่าน ぽ (しんぽ ไม่ใช่ しんほ)"],
+      ["改善","かいぜん","การปรับปรุงแก้ไขให้ดีขึ้น","improvement, betterment",5,"お客様からの意見を聞いてサービスを改善した。","善 อ่าน ぜん (ไม่ใช่ せん) คำฮิตในธุรกิจญี่ปุ่น (Kaizen)"],
+      ["悪化","あっか","การแย่ลง, ทรุดลง","deterioration, worsening",5,"急激に天気が悪化して雨が降り出した。","เสียงกัก! 悪 (あく) + 化 (か) → あっか คู่ตรงข้ามคือ 改善"],
+      ["状態","じょうたい","สภาพ, สถานะ","state, condition",5,"道路の工事が終わって安全な状態になった。","状 อ่าน じょう 態 อ่าน たい แยกกับ 状況 (สถานการณ์รอบข้าง)"],
+      ["状況","じょうきょう","สถานการณ์, สภาพการณ์","situation, circumstances",5,"現場の状況をすぐに電話で報告してください。","況 อ่าน きょう (เสียงยาว) มักใช้กับงาน ข่าว หรือภัยพิบัติ"],
+      ["様子","ようす","ท่าที, ลักษณะอาการ, สภาพ","state, appearance,様子",5,"彼の顔色を見て少し様子がおかしいと思った。","กับดัก! 子 ในคำนี้อ่าน す (ようす ไม่ใช่ ようし หรือ ようこ)"],
+      ["事情","じじょう","เหตุผลเบื้องหลัง, สถานการณ์ส่วนตัว","circumstances, situation",5,"家庭の事情で急に休むことになった。","情 อ่าน じょう (เสียงยาว) มักพบวลี 個人的な事情"],
+      ["条件","じょうけん","เงื่อนไข","condition, requirement",5,"希望の条件に合うアルバイトを探している。","条 อ่าน じょう 件 อ่าน けん (ไม่ใช่ げん)"],
+      ["程度","ていど","ระดับ, ประมาณ","degree, extent, about",5,"この仕事は一時間程度で終わると思います。","ใช้ได้ทั้ง 'ระดับ' (ระดับความยาก) และ 'ประมาณ' (一時間程度)"],
+      ["割合","わりあい","อัตราส่วน, สัดส่วน","ratio, proportion",5,"女性の社員の割合が年々高くなっている。","อ่านเสียง Kun ผสม わり+あい (ไม่ใช่ かつごう!)"],
+      ["平均","へいきん","ค่าเฉลี่ย","average, mean",5,"今回のテストの平均点は七十五点だった。","平 อ่าน へい 均 อ่าน きん มักพบ 平均年齢 / 平均気温"],
+      ["合計","ごうけい","ยอดรวม, ผลรวม","sum, total",5,"商品の代金は合計で三千円になります。","合 อ่าน ごう (เสียงยาว) 計 อ่าน けい"],
+      ["全部","ぜんぶ","ทั้งหมด","all, entire, whole",5,"テーブルの上の料理を全部食べました。","แยกกับ 全員 (ทุกคน—ใช้กับคนเท่านั้น) เสียง ぜんぶ"],
+      ["部分","ぶぶん","ส่วนหนึ่ง, บางส่วน","part, portion, section",5,"この文章の大切な部分に線を引いた。","分 อ่าน ぶん (ไม่ใช่ ふん) คู่ตรงข้ามคือ 全体"],
+      ["全体","ぜんたい","ทั้งหมดโดยรวม, ภาพรวม","whole, entirety",5,"細かい点だけでなく全体を見ることが大切だ。","体 อ่าน たい (ไม่ใช่ だ) ระวังสับสนกับ 全部"],
+      ["表面","ひょうめん","พื้นผิว, ผิวเผิน","surface, exterior",5,"机の表面が汚れていたのできれいに拭いた。","表 อ่าน ひょう (เสียงยาว) คู่ตรงข้ามคือ 裏面 (りめん ด้านหลัง)"],
+      ["内容","ないよう","เนื้อหา, รายละเอียดข้างใน","content, substance",5,"この小説は内容がとてもおもしろい。","容 อ่าน よう (เสียงยาว) ใช้กับหนังสือ อีเมล การประชุม"],
+      ["種類","しゅるい","ชนิด, ประเภท","kind, variety, type",5,"この店には五十種類以上のパンがある。","種 อ่านเสียงสั้น しゅ (ไม่ใช่ しゅう) 類 อ่าน るい"],
+      ["特徴","とくちょう","จุดเด่น, ลักษณะเฉพาะ","feature, characteristic",5,"この地方の料理の特徴は辛いことだ。","徴 อ่าน ちょう (เสียงยาว) ระวังสับสนกับ 特別"],
+      ["性質","せいしつ","คุณสมบัติ, ธรรมชาติของสิ่งนั้น","nature, property, disposition",5,"水は冷やすと氷になるという性質がある。","質 อ่าน しつ (ไม่ใช่ じつ) ใช้กับสสารหรือนิสัยพื้นฐาน"],
+      ["傾向","けいこう","แนวโน้ม","tendency, trend",5,"最近は一人で旅行する人が増える傾向にある。","วลีฮิตข้อสอบ N3: 〜傾向がある / 〜傾向にある เสียงยาวทั้งคู่"],
+      ["制限","せいげん","ข้อจำกัด, การจำกัด","restriction, limit",5,"健康のために塩分の摂取に制限がある。","มักพบ 制限時間 (เวลาที่กำหนด) และ 速度制限 (จำกัดความเร็ว)"],
+      ["限界","げんかい","ขีดจำกัด","limit, bound",5,"もう疲れて体力の限界を感じている。","วลีฮิต: 限界に達する / 限界を超える เสียง げんかい"],
+      ["満員","まんいん","เต็ม (คน/ที่นั่ง)","full house, packed",5,"朝の通勤電車はいつも満員で大変だ。","員 อ่าน いん มักใช้กับ 満員電車 (รถไฟแน่นขนัด) / 満員御礼"],
+
+      // ==================== DECK 6 (151-180): ชีวิตประจำวัน บ้าน และการเดินทาง ====================
+      ["生活","せいかつ","การใช้ชีวิต, ชีวิตประจำวัน","daily life, living",6,"日本での生活にももうすっかり慣れた。","生 อ่าน せい (ไม่ใช่ しょう) 活 อ่าน かつ"],
+      ["習慣","しゅうかん","กิจวัตร, นิสัยประจำ, ประเพณี","habit, custom",6,"毎朝三十分走るのを習慣にしている。","พ้องเสียงกับ 週間 (สัปดาห์)! 慣 แปลว่าชิน/เคยชิน"],
+      ["住宅","じゅうたく","ที่อยู่อาศัย, บ้านพัก","residence, housing",6,"駅の北側は静かな住宅街になっている。","住 อ่าน じゅう (เสียงยาว) 宅 อ่าน たく"],
+      ["引っ越し","ひっこし","การย้ายบ้าน","moving house",6,"来月の初めに新しいアパートへ引っ越しをする。","เสียงกัก っ + 越 อ่าน こし มักเขียนย่อว่า 引越し ได้ด้วย"],
+      ["掃除","そうじ","การทำความสะอาด","cleaning, sweeping",6,"週末に部屋を隅々まで掃除した。","掃 อ่าน そう (เสียงยาว) 除 อ่าน じ (ไม่ใช่ じょ!) กับดักเสียงอ่าน"],
+      ["洗濯","せんたく","การซักผ้า","laundry, washing",6,"今日はいい天気だから洗濯物がよく乾く。","พ้องเสียงกับ 選択 (การเลือก)! ดูตัว 氵 (น้ำ) ด้านซ้าย = ซักผ้า"],
+      ["整理","せいり","การจัดระเบียบ, จัดเก็บ","sorting, organization",6,"机の上の書類をきれいに整理した。","整 อ่าน せい 理 อ่าน り มักพบคำว่า 整理券 (บัตรคิว)"],
+      ["食事","しょくじ","มื้ออาหาร, การรับประทานอาหาร","meal, dining",6,"毎日三食バランスよく食事をとることが大切だ。","食 อ่าน しょく 事 อ่าน じ"],
+      ["栄養","えいよう","สารอาหาร, โภชนาการ","nutrition, nourishment",6,"野菜には体にいい栄養がたくさん含まれている。","เสียงยาวทั้งคู่ えいよう วลีฮิต: 栄養のバランス"],
+      ["健康","けんこう","สุขภาพ","health",6,"健康のために毎日しっかり歩くようにしている。","康 อ่าน こう (เสียงยาว) เป็นทั้งคำนามและคุณศัพท์ な"],
+      ["病気","びょうき","โรคภัย, อาการป่วย","illness, disease",6,"無理をしすぎて病気になってしまった。","病 อ่าน びょう (เสียงยาว) 気 อ่าน き"],
+      ["治療","ちりょう","การรักษาพยาบาล","medical treatment",6,"歯が痛いので歯医者で治療を受けている。","治 อ่าน ち (ต่างจาก 政治 せいじ) 療 อ่าน りょう (เสียงยาว)"],
+      ["薬局","やっきょく","ร้านขายยา","pharmacy, drugstore",6,"病院の帰りに近くの薬局で薬をもらった。","เสียงกัก! 薬 (やく) + 局 (きょく) → やっきょく (ไม่ใช่ やくきょく)"],
+      ["診察","しんさつ","การตรวจโรคของแพทย์","medical examination",6,"熱が高いので病院で診察を受けた。","診 อ่าน しん 察 อ่าน さつ ใช้คู่กับ 診察を受ける"],
+      ["交通","こうつう","การจราจร, คมนาคม","traffic, transportation",6,"ここは駅から近くて交通がとても便利だ。","เสียงยาวทั้งคู่ こうつう มักออกคู่ 交通事故 / 交通費"],
+      ["乗車","じょうしゃ","การขึ้นรถ/รถไฟ","boarding a train/bus",6,"乗車券を買ってから改札を通ってください。","乗 อ่าน じょう (เสียงยาว) คู่ตรงข้ามคือ 下車 (げしゃ ลงรถ)"],
+      ["到着","とうちゃく","การมาถึง","arrival",6,"飛行機は予定どおり午後三時に到着した。","到 อ่าน とう (เสียงยาว) 着 อ่าน ちゃく คู่ตรงข้ามคือ 出発"],
+      ["出発","しゅっぱつ","การออกเดินทาง","departure",6,"明日の朝七時にホテルを出発する予定だ。","เสียงกัก + ฮันดาคุอง! 出 (しゅつ) + 発 (はつ) → しゅっぱつ"],
+      ["通過","つうか","การแล่นผ่านโดยไม่จอด, การผ่านด่าน","passing through",6,"急行電車はこの小さい駅を通過する。","通 อ่าน つう (เสียงยาว) 過 อ่าน か ใช้กับรถไฟด่วนหรือการผ่านรอบคัดเลือก"],
+      ["渋滞","じゅうたい","รถติด, การจราจรติดขัด","traffic jam, congestion",6,"連休なので高速道路がひどく渋滞している。","渋 อ่าน じゅう (เสียงยาว) 滞 อ่าน たい ออกสอบ N3 บ่อยมาก"],
+      ["事故","じこ","อุบัติเหตุ","accident, incident",6,"交差点で車と自転車の事故が起きた。","事 อ่าน じ 故 อ่าน こ เสียงสั้นทั้งคู่"],
+      ["危険","きけん","อันตราย","danger, peril",6,"夜遅くに暗い道を一人で歩くのは危険だ。","危 อ่านเสียงสั้น き 険 อ่าน けん คู่ตรงข้ามคือ 安全"],
+      ["安全","あんぜん","ความปลอดภัย","safety, security",6,"ヘルメットの着用は安全のためにとても重要だ。","安 อ่าน あん 全 อ่าน ぜん (ไม่ใช่ せん)"],
+      ["避難","ひなん","การอพยพหนีภัย","evacuation, refuge",6,"津波の警報が出たらすぐ高い場所へ避難する。","避 อ่านเสียงสั้น ひ 難 อ่าน なん มักพบในป้าย 避難場所 (จุดอพยพ)"],
+      ["宿泊","しゅくはく","การพักค้างแรม (โรงแรม)","lodging, staying overnight",6,"京都の伝統的な旅館に二泊宿泊した。","宿 อ่าน しゅく 泊 อ่าน はく (ไม่ใช่ ばく)"],
+      ["滞在","たいざい","การพำนักอาศัยชั่วคราว","stay, sojourn",6,"出張のため一週間ほど東京に滞在する。","滞 อ่าน たい 在 อ่าน ざい ใช้กับการอยู่เมือง/ประเทศใดสักระยะ"],
+      ["観光","かんこう","การท่องเที่ยวชมเมือง","sightseeing, tourism",6,"週末は有名な観光地へ行く予定だ。","観 อ่าน かん 光 อ่าน こう (เสียงยาว) มักพบ 観光客 (นักท่องเที่ยว)"],
+      ["運賃","うんちん","ค่าโดยสาร","fare (train/bus/taxi)",6,"来月から電車とバスの運賃が値上がりする。","賃 อ่าน ちん ใช้กับค่าโดยสารรถไฟ รถเมล์ เรือ (ต่างจาก 料金 ค่าบริการทั่วไป)"],
+      ["駐車","ちゅうしゃ","การจอดรถ","parking",6,"この道路は狭いので駐車禁止になっている。","駐 อ่าน ちゅう (เสียงยาว) พ้องเสียงกับ 注射 (ฉีดยา)! ดูตัว 馬/車"],
+      ["利用","りよう","การใช้งาน, การใช้บริการ","use, utilization",6,"通勤にはいつも地下鉄を利用している。","รูปทางการของ 使う ใช้กับสถานที่ ระบบ หรือบริการ เสียง りよう"],
+
+      // ==================== DECK 7 (181-210): ความสัมพันธ์ อารมณ์ และบุคลิก ====================
+      ["感情","かんじょう","อารมณ์, ความรู้สึก","emotion, feeling",7,"彼女は自分の感情を顔に出さないタイプだ。","พ้องเสียงกับ 勘定 (คิดเงิน)! 情 อ่าน じょう (ไม่ใช่ しょう)"],
+      ["気持ち","きもち","ความรู้สึก, อารมณ์ในใจ","feeling, mood",7,"相手の気持ちを考えて話すことが大切だ。","持 อ่าน も (ไม่ใช่ じ) มักใช้ในวลี 気持ちがいい (รู้สึกดี/สบาย)"],
+      ["安心","あんしん","ความโล่งใจ, สบายใจ","relief, peace of mind",7,"試験に合格したと聞いて心から安心した。","安 อ่าน あん 心 อ่าน しん (ไม่ใช่ じん)"],
+      ["心配","しんぱい","ความกังวล, เป็นห่วง","worry, anxiety",7,"明日の面接がうまくいくか心配している。","เสียงฮันดาคุอง! 配 หลัง ん อ่าน ぱい (しんぱい ไม่ใช่ しんはい)"],
+      ["不安","ふあん","ความไม่สบายใจ, กังวลใจ","uneasiness, insecurity",7,"初めての一人暮らしで少し不安を感じている。","不 อ่าน ふ (ไม่ใช่ ぶ) เป็นทั้งคำนามและคุณศัพท์ な"],
+      ["緊張","きんちょう","ความตึงเครียด, ประหม่า","tension, nervousness",7,"大勢の前でスピーチするときはいつも緊張する。","張 อ่าน ちょう (เสียงยาว) ออกสอบ N3 บ่อยมากในบริบทสัมภาษณ์/พูดหน้าห้อง"],
+      ["満足","まんぞく","ความพึงพอใจ","satisfaction",7,"新しい部屋の広さと日当たりに満足している。","ใช้กับ に (結果に満足する) คู่ตรงข้ามคือ 不満 (ふまん)"],
+      ["不満","ふまん","ความไม่พอใจ","dissatisfaction, discontent",7,"給料や労働時間について不満を持つ人もいる。","คู่ตรงข้ามของ 満足 มักใช้คู่กับ 不満を持つ / 不満を言う"],
+      ["感謝","かんしゃ","ความซาบซึ้งขอบคุณ","gratitude, thanks",7,"今まで育ててくれた両親に深く感謝している。","謝 อ่านเสียงสั้น しゃ (ไม่ใช่ しゃあ) ใช้กับ に (両親に感謝する)"],
+      ["感動","かんどう","ความประทับใจ, ซาบซึ้งใจ","being deeply moved",7,"その映画のラストシーンを見てとても感動した。","動 อ่าน どう (เสียงยาว) ระวังสับสนกับ 感謝 (ขอบคุณ)"],
+      ["興味","きょうみ","ความสนใจ (ความชอบ/อยากรู้)","interest",7,"昔から日本の歴史に強い興味を持っている。","วลีฮิต: 〜に興味がある / 興味を持つ 興 อ่าน きょう (เสียงยาว)"],
+      ["関心","かんしん","ความสนใจ, ความใส่ใจ (ประเด็นสังคม)","concern, interest",7,"最近は健康や食事に関心を持つ人が増えた。","ต่างจาก 興味 เล็กน้อย 関心 มักใช้กับเรื่องสังคม/ข่าว/สุขภาพ พ้องเสียงกับ 感心 (ชื่นชม)"],
+      ["信頼","しんらい","ความเชื่อมั่น, ไว้ใจ (ตัวบุคคล)","trust, reliance",7,"彼は誠実な人なので同僚から厚く信頼されている。","頼 อ่าน らい แยกกับ 信用 (เครดิต/ความเชื่อถือคำพูดหรือเงิน)"],
+      ["信用","しんよう","ความไว้วางใจ, เครดิต","trust, credit, confidence",7,"一度うそをつくと人からの信用を失ってしまう。","วลีฮิต: 信用を失う (เสียเครดิต) / 信用する เสียง よう ยาว"],
+      ["疑問","ぎもん","ข้อสงสัย, คำถามในใจ","doubt, question",7,"彼の説明にはまだいくつかの疑問が残っている。","疑 อ่าน ぎ (ไม่ใช่ き) วลีฮิต: 疑問に思う / 疑問を持つ"],
+      ["誤解","ごかい","ความเข้าใจผิด","misunderstanding",7,"言葉が足りなくて友達に誤解されてしまった。","誤 อ่าน ご 解 อ่าน かい ใช้ได้ทั้ง 誤解する และ 誤解を解く (เคลียร์ความเข้าใจผิด)"],
+      ["失敗","しっぱい","ความล้มเหลว, ความผิดพลาด","failure, mistake",7,"初めての料理は少し失敗してしまった。","เสียงกัก + ฮันดาคุอง! 失 (しつ) + 敗 (はい) → しっぱい"],
+      ["後悔","こうかい","ความเสียใจภายหลัง, เสียดาย","regret, remorse",7,"あのときもっと勉強しておけばよかったと後悔している。","後 อ่าน こう (เสียงยาว ไม่ใช่ ご) 悔 อ่าน かい"],
+      ["我慢","がまん","ความอดทน, การอดกลั้น","patience, endurance",7,"ダイエット中なので甘いものを我慢している。","กับดักเสียงอ่าน! 我 อ่าน が (ไม่ใช่ わ) 慢 อ่าน まん"],
+      ["応援","おうえん","การเชียร์, การให้กำลังใจ","cheering, support",7,"スタジアムで母校のチームを力いっぱい応援した。","応 อ่าน おう (เสียงยาว) 援 อ่าน えん ใช้กับกีฬาและให้กำลังใจคนสอบ"],
+      ["協力","きょうりょく","ความร่วมมือ","cooperation, collaboration",7,"地域のイベントを成功させるためにみんなで協力した。","協 อ่าน きょう (เสียงยาว) 力 อ่าน りょく ใช้กับ に (調査に協力する)"],
+      ["競争","きょうそう","การแข่งขัน","competition, rivalry",7,"人気のある大学は入学の競争がとても激しい。","เสียงยาวทั้งคู่ きょうそう ระวังสับสนกับ 協力"],
+      ["勝利","しょうり","ชัยชนะ","victory, win",7,"厳しい試合の末、私たちのチームが勝利した。","勝 อ่าน しょう (เสียงยาว ไม่ใช่ しょ) คู่ตรงข้ามคือ 敗北"],
+      ["敗北","はいぼく","ความพ่ายแพ้","defeat, loss",7,"強い相手に最後まで戦ったが惜しくも敗北した。","กับดักเสียงขุ่น! 北 อ่าน ぼく (ไม่ใช่ ほく เหมือน ほっかいどう)"],
+      ["優勝","ゆうしょう","การชนะเลิศ, คว้าแชมป์","championship, winning first place",7,"去年の全国大会で私たちのチームが優勝した。","เสียงยาวทั้งคู่ ゆうしょう 優 แปลว่าดีเลิศ"],
+      ["性格","せいかく","นิสัย, บุคลิกภาพ","personality, character",7,"姉と私は顔は似ているが性格が全然違う。","พ้องเสียงกับ 正確 (แม่นยำ)! ดู 忄 (ใจ) = นิสัย"],
+      ["態度","たいど","ท่าที, กิริยาท่าทาง","attitude, manner",7,"店員の親切な態度にとても好感を持った。","態 อ่าน たい 度 อ่าน ど วลีฮิต: 態度が悪い/いい"],
+      ["礼儀","れいぎ","มารยาท, ธรรมเนียมปฏิบัติ","manners, courtesy, etiquette",7,"目上の人に対しては礼儀をわきまえるべきだ。","礼 อ่าน れい 儀 อ่าน ぎ (ไม่ใช่ き) วลีฮิต: 礼儀正しい (มีมารยาท)"],
+      ["親切","しんせつ","ใจดี, มีน้ำใจ","kindness, friendly",7,"道に迷ったとき親切な人が駅まで案内してくれた。","親 อ่าน しん 切 อ่าน せつ เป็นคุณศัพท์ な"],
+      ["尊敬","そんけい","ความเคารพนับถือ","respect, admiration",7,"どんな困難にも負けない祖母を心から尊敬している。","敬 อ่าน けい (เสียงยาว) มักพบใน 尊敬語 (คำยกย่อง)"],
+
+      // ==================== DECK 8 (211-240): เวลา สถานที่ ธรรมชาติ และสิ่งแวดล้อม ====================
+      ["期間","きかん","ระยะเวลา, ช่วงเวลา","period, term",8,"このセールの期間は今月の末までです。","ระวังสับสนกับ 期限 (เส้นตาย) และ 機関 (องค์กร/เครื่องยนต์)"],
+      ["期限","きげん","กำหนดส่ง, เส้นตาย, วันหมดอายุ","deadline, time limit",8,"図書館の本は返却の期限を守って返すべきだ。","限 อ่าน げん (เสียงขุ่น ไม่ใช่ けん) เช่น 賞味期限 (วันหมดอายุ)"],
+      ["時期","じき","ช่วงเวลา, ฤดูกาลที่เหมาะสม","time, season, period",8,"桜が咲く時期になると公園はとてもにぎやかだ。","時 อ่าน じ 期 อ่าน き เสียงสั้นทั้งคู่"],
+      ["時代","じだい","ยุคสมัย","era, age, period",8,"今はスマホで何でもできる便利な時代になった。","代 อ่าน だい เช่น 江戸時代 (ยุคเอโดะ) / 学生時代 (สมัยเรียน)"],
+      ["現代","げんだい","ยุคปัจจุบัน, สมัยใหม่","present age, modern times",8,"現代の社会では英語の力がますます求められている。","現 อ่าน げん แยกกับ 現在 (ณ ขณะนี้/ปัจจุบันกาล)"],
+      ["将来","しょうらい","อนาคต (ของบุคคล/ประเทศ)","future, prospects",8,"将来は日本語を生かせる仕事に就きたい。","将 อ่าน しょう (เสียงยาว) 来 อ่าน らい"],
+      ["過去","かこ","อดีต","the past",8,"過去の失敗にくよくよせず前を向いて歩こう。","過 อ่าน か 去 อ่าน こ เสียงสั้นทั้งคู่ คู่ตรงข้ามคือ 未来/将来"],
+      ["現在","げんざい","ปัจจุบัน, ณ เวลานี้","present, current",8,"現在のところ、台風の進路に大きな変化はない。","在 อ่าน ざい ใช้บอกเวลา ณ ปัจจุบัน (現在十時です)"],
+      ["昨日","きのう","เมื่อวานนี้","yesterday",8,"昨日の夜は雨がひどくてよく眠れなかった。","อ่านแบบพิเศษ (熟字訓) ว่า きのう หรือแบบทางการว่า さくじつ"],
+      ["連続","れんぞく","ต่อเนื่อง, ติดต่อกัน","continuation, consecutive",8,"三日間連続で雨が降り続いている。","続 อ่านเสียงขุ่น ぞく (ไม่ใช่ そく) ระวังสับสนกับ 連絡"],
+      ["瞬間","しゅんかん","ชั่วพริบตา, เสี้ยววินาที","moment, instant",8,"ゴールの瞬間、会場から大きな歓声が上がった。","瞬 อ่าน しゅん 間 อ่าน かん ใช้บรรยายเหตุการณ์ที่เกิดขึ้นทันที"],
+      ["永遠","えいえん","นิรันดร์, ตลอดกาล","eternity, forever",8,"この美しい思い出を永遠に忘れないだろう。","永 อ่าน えい 遠 อ่าน えん (ไม่ใช่ とお)"],
+      ["場所","ばしょ","สถานที่","place, location",8,"待ち合わせの場所を地図で確認した。","อ่านผสม Kun+On: ば + しょ (ไม่ใช่ じょうしょ หรือ ばじょ)"],
+      ["地域","ちいき","ภูมิภาค, เขตพื้นที่, ชุมชน","area, region, community",8,"地域の安全を守るためにパトロールをしている。","域 อ่าน いき ระวังสับสนกับ 地方 (ต่างจังหวัด/ภูมิภาค)"],
+      ["地方","ちほう","ต่างจังหวัด, ภูมิภาค","region, countryside, local",8,"来週は仕事で東北地方へ行く予定だ。","方 อ่าน ほう (เสียงยาว) มักใช้ตรงข้ามกับ 都会 (เมืองใหญ่)"],
+      ["都会","とかい","เมืองใหญ่, ในเมือง","city, urban area",8,"都会の生活は便利だが、少し騒がしい。","都 อ่าน と 会 อ่าน かい คู่ตรงข้ามคือ 田舎 (いなか ชนบท)"],
+      ["郊外","こうがい","ชานเมือง","suburbs, outskirts",8,"空気のきれいな郊外に一戸建ての家を買った。","郊 อ่าน こう (เสียงยาว) 外 อ่าน がい ระวังพ้องเสียง 公害 (มลพิษ)"],
+      ["周辺","しゅうへん","บริเวณโดยรอบ, รอบๆ","surroundings, vicinity",8,"駅の周辺には新しいカフェがたくさんできた。","周 อ่าน しゅう (เสียงยาว) 辺 อ่าน へん"],
+      ["風景","ふうけい","ทิวทัศน์, ภาพบรรยากาศ","scenery, landscape",8,"電車の窓から見える田舎の風景がとてもきれいだった。","風 อ่าน ふう (เสียงยาว) 景 อ่าน けい แยกกับ 景色 (วิวตรงหน้า)"],
+      ["景色","けしき","วิว, ทิวทัศน์","scenery, view",8,"山の頂上から見る景色は本当に素晴らしかった。","กับดักเสียงอ่าน! อ่าน けしき (ไม่ใช่ けいしき หรือ けしょく)"],
+      ["自然","しぜん","ธรรมชาติ","nature, natural",8,"休日は山へ行って豊かな自然を楽しみたい。","然 อ่าน ぜん (ไม่ใช่ せん) เป็นทั้งคำนามและคุณศัพท์ な"],
+      ["環境","かんきょう","สิ่งแวดล้อม","environment, surroundings",8,"地球の環境を守るためにごみを減らしている。","境 อ่าน きょう (เสียงยาว) ใช้ได้ทั้งธรรมชาติและสภาพแวดล้อมการทำงาน"],
+      ["気候","きこう","ภูมิอากาศ","climate",8,"この島は一年中温暖な気候で過ごしやすい。","候 อ่าน こう (เสียงยาว) ต่างจาก 天気 (อากาศรายวัน)"],
+      ["温度","おんど","อุณหภูมิ (ทั่วไป)","temperature",8,"エアコンの温度を二十六度に設定した。","แยกกับ 気温 (อุณหภูมิอากาศ) 温度 ใช้ได้กับน้ำ ห้อง เครื่องจักร"],
+      ["湿度","しつど","ความชื้น","humidity",8,"梅雨の時期は湿度が高くて蒸し暑い。","湿 อ่าน しつ (ไม่เกิดเสียงกักเป็น しっど) 度 อ่าน ど"],
+      ["太陽","たいよう","ดวงอาทิตย์","the sun",8,"雲が消えて明るい太陽が顔を出した。","陽 อ่าน よう (เสียงยาว) 太 อ่าน たい"],
+      ["地球","ちきゅう","โลก (ดาวเคราะห์)","the Earth",8,"地球温暖化は世界中で大きな問題になっている。","球 อ่าน きゅう (เสียงยาว) มักพบ 地球温暖化 (ภาวะโลกร้อน)"],
+      ["宇宙","うちゅう","อวกาศ, จักรวาล","universe, outer space",8,"子どものころの夢は宇宙飛行士になることだった。","宇 อ่านเสียงสั้น う 宙 อ่านเสียงยาว ちゅう (ไม่ใช่ うちゅ)"],
+      ["森林","しんりん","ป่าไม้","forest, woods",8,"森林が減少すると地球の環境に悪影響が出る。","森 อ่าน しん (ไม่ใช่ もり) 林 อ่าน りん (ไม่ใช่ はやし)"],
+      ["植物","しょくぶつ","พืช, พฤกษชาติ","plant, vegetation",8,"ベランダでいろいろな植物を育てている。","植 อ่าน しょく 物 อ่าน ぶつ (ไม่ใช่ もの) คู่กับ 動物 (สัตว์)"],
+
+      // ==================== DECK 9 (241-270): คำกริยา N3 ที่ออกสอบบ่อย ====================
+      ["決める","きめる","ตัดสินใจ, กำหนด (สกรรม)","to decide, to determine",9,"自分の将来は自分で決めるべきだ。","สกรรมกริยา (〜を決める) คู่อกรรมคือ 決まる (ถูกกำหนด/ตัดสินใจแล้ว)"],
+      ["選ぶ","えらぶ","เลือก","to choose, to select",9,"たくさんの本の中から好きな一冊を選ぶ。","กริยากลุ่ม 1 (選んで) คันจิ 選 ตัวเดียวกับ 選挙 และ 選択"],
+      ["調べる","しらべる","ตรวจสอบ, ค้นคว้าหาข้อมูล","to investigate, to look up",9,"分からない言葉はすぐ辞書で調べる。","กริยากลุ่ม 2 คันจิ 調 ตัวเดียวกับ 調査 (ちょうさ)"],
+      ["続ける","つづける","ทำต่อเนื่องไป (สกรรม)","to continue, to keep up",9,"毎日少しずつでも勉強を続けることが大切だ。","สกรรม (〜を続ける) คู่อกรรมคือ 続く (つづく ดำเนินต่อไปเอง)"],
+      ["進む","すすむ","ก้าวไปข้างหน้า, คืบหน้า","to advance, to proceed",9,"工事は予定どおり順調に進むだろう。","อกรรมกริยา (〜が進む) ระวังสับสนกับ 勧める (แนะนำ)"],
+      ["受ける","うける","รับ, เข้ารับ (การสอบ/การตรวจ)","to receive, to take (an exam)",9,"今年の十二月にJLPTのN3を受けるつもりだ。","วลีออกสอบประจำ: 試験を受ける (เข้าสอบ) / 影響を受ける (ได้รับผลกระทบ)"],
+      ["届ける","とどける","นำไปส่ง, แจ้งความ","to deliver, to report",9,"拾った財布を交番に届けることにした。","สกรรม (〜を届ける) คู่อกรรมคือ 届く (とどく ส่งมาถึงแล้ว)"],
+      ["残る","のこる","เหลืออยู่, ตกค้าง","to remain, to be left over",9,"その映画の感動が今も心に強く残る。","อกรรม (〜が残る) คู่สกรรมคือ 残す (เหลือทิ้งไว้)"],
+      ["変わる","かわる","เปลี่ยนแปลง (อกรรม)","to change, to be transformed",9,"季節が変わると街の景色も一変する。","อกรรม (〜が変わる) คู่สกรรมคือ 変える (เปลี่ยนบางอย่าง)"],
+      ["増える","ふえる","เพิ่มขึ้น (อกรรม)","to increase, to grow",9,"夏休みになると観光地の人が一気に増える。","อกรรม (〜が増える) คู่สกรรมคือ 増やす (ふやす เพิ่มจำนวน)"],
+      ["減る","へる","ลดลง (อกรรม)","to decrease, to diminish",9,"毎日運動していたら体重が少し減るはずだ。","กริยากลุ่ม 1 (減って ไม่ใช่ 減て!) คู่สกรรมคือ 減らす (へらす)"],
+      ["伝える","つたえる","ถ่ายทอด, บอกต่อ, ส่งสาร","to convey, to report, to tell",9,"部長に明日の会議の時間を伝えるのを忘れた。","สกรรม (〜を伝える) คู่อกรรมคือ 伝わる (แพร่หลาย/ส่งถึง)"],
+      ["働く","はたらく","ทำงาน","to work, to labor",9,"卒業したら外資系の会社で働くのが目標だ。","คันจิ 働 (亻+動 = คนเคลื่อนไหว = ทำงาน) กริยากลุ่ม 1"],
+      ["守る","まもる","ปกป้อง, รักษา (กฎ/สัญญา)","to protect, to obey, to keep",9,"約束や時間をしっかり守る人は信頼される。","ใช้ได้ทั้ง 'ปกป้อง' และ 'รักษากฎ/สัญญา' (ルールを守る)"],
+      ["助ける","たすける","ช่วยเหลือ, ช่วยชีวิต","to help, to rescue, to save",9,"困っている人を見かけたら進んで助ける。","สกรรม (〜を助ける) คู่อกรรมคือ 助かる (รอดพ้น/ช่วยได้มากเลย)"],
+      ["許す","ゆるす","อนุญาต, ยกโทษให้","to permit, to forgive",9,"時間が許す限りゆっくり観光したい。","ใช้ได้ 2 ความหมายหลัก: อนุญาต (時間が許す) และ ให้อภัย (失敗を許す)"],
+      ["断る","ことわる","ปฏิเสธ","to refuse, to decline",9,"都合が悪いのでその誘いを丁寧に断るしかない。","คันจิ 断 ตัวเดียวกับ 判断 (ตัดสิน) กริยากลุ่ม 1 (断って)"],
+      ["頼む","たのむ","ขอร้อง, สั่ง (อาหาร)","to request, to ask, to order",9,"忙しいので友達に手伝いを頼むことにした。","คันจิ 頼 ตัวเดียวกับ 信頼 (ไว้ใจ) กริยากลุ่ม 1 (頼んで)"],
+      ["誘う","さそう","ชักชวน","to invite, to ask out",9,"週末に友達を映画に誘うつもりだ。","ออกสอบบ่อยมากในรูปถูกกระทำ 誘われる (ถูกชวน) กริยากลุ่ม 1"],
+      ["迎える","むかえる","ต้อนรับ, ไปรับ, ก้าวเข้าสู่ (ปีใหม่)","to welcome, to greet, to meet",9,"空港まで外国から来たお客様を迎える。","ใช้ได้ทั้ง 'ไปรับแขก' และ 'ต้อนรับฤดูกาล/ปีใหม่' (新年を迎える)"],
+      ["訪れる","おとずれる","มาเยือน, เยี่ยมเยียน (ทางการ)","to visit, to arrive",9,"毎年多くの観光客が京都を訪れる。","ภาษาเขียน/ข่าวของ 行く หรือ 訪問する คันจิ 訪 อ่าน おとずれる"],
+      ["遅れる","おくれる","มาสาย, ล่าช้า","to be late, to be delayed",9,"雪の影響で電車が十分ほど遅れる見込みだ。","ใช้กับ に (会議に遅れる) ระวังสับสนกับ 送る (おくる ส่งของ)"],
+      ["慌てる","あわてる","ลนลาน, ตื่นตระหนก, รีบร้อน","to panic, to be flustered",9,"寝坊しても慌てる必要はないから落ち着いて。","คำกริยา N3 สุดฮิต คันจิ 慌 (忄+荒) อ่าน あわてる"],
+      ["諦める","あきらめる","ยอมแพ้, ตัดใจ","to give up, to abandon",9,"最後まで諦めることなく挑戦し続けよう。","ออกสอบ N3 บ่อยมาก มักใช้ในรูป 諦めないで (อย่ายอมแพ้)"],
+      ["慣れる","なれる","ชิน, เคยชิน","to get used to, to grow accustomed",9,"新しい職場の雰囲気にもすぐ慣れるだろう。","ใช้กับคำช่วย に (生活に慣れる) กริยากลุ่ม 2"],
+      ["気づく","きづく","สังเกตเห็น, รู้ตัว","to notice, to realize",9,"家を出たあとで財布を忘れたことに気づく。","ใช้กับคำช่วย に เสมอ (間違いに気づく) ไม่ใช่ を"],
+      ["認める","みとめる","ยอมรับ, รับรอง","to recognize, to admit, to approve",9,"自分の間違いを素直に認めるのは立派だ。","คันจิ 認 ตัวเดียวกับ 確認 (かくにん) ใช้กับ 'ยอมรับผิด/ยอมรับความสามารถ'"],
+      ["求める","もとめる","เรียกร้อง, แสวงหา, ต้องการ","to seek, to request, to demand",9,"この会社は語学力の高い人材を求める傾向がある。","เป็นคำทางการของ ほしい/探す คันจิ 求 อ่าน もとめる"],
+      ["支える","ささえる","ค้ำจุน, สนับสนุน, แบกรับ","to support, to sustain",9,"家族みんなで力を合わせて生活を支える。","คันจิ 支 (กิ่ง/ค้ำ) อ่าน ささえる ใช้ได้ทั้งทางกายภาพและกำลังใจ"],
+      ["逃げる","にげる","หนี, หลบหนี","to run away, to escape",9,"危険を感じたらすぐ安全な場所へ逃げるべきだ。","กริยากลุ่ม 2 (逃げて) คันจิ 逃 มี 辶 (ทางเดิน) ประกอบ"],
+
+      // ==================== DECK 10 (271-300): คำคุณศัพท์ คำวิเศษณ์ และคำฮิต JLPT N3 ====================
+      ["必要","ひつよう","จำเป็น","necessary, essential",10,"手続きにはパスポートが必要だ。","ไม่เกิดเสียงกัก! อ่าน ひつよう (ไม่ใช่ ひっよう) เป็นคุณศัพท์ な"],
+      ["重要","じゅうよう","สำคัญมาก","important, significant",10,"これは会社にとって非常に重要な会議だ。","เสียงยาวทั้งคู่ じゅうよう เป็นทางการกว่า 大切"],
+      ["大切","たいせつ","สำคัญ, มีคุณค่า, ทะนุถนอม","important, precious",10,"家族と過ごす時間を何より大切にしている。","切 อ่าน せつ (ไม่ใช่ きれ) วลีฮิต: 大切にする (ดูแลรักษาอย่างดี)"],
+      ["簡単","かんたん","ง่ายดาย, เรียบง่าย","simple, easy",10,"このアプリは操作がとても簡単で使いやすい。","คู่ตรงข้ามคือ 複雑 (ซับซ้อน) คุณศัพท์ な"],
+      ["複雑","ふくざつ","ซับซ้อน","complicated, complex",10,"東京の地下鉄は路線がとても複雑だ。","雑 อ่าน ざつ (ไม่ใช่ さつ) 複 อ่าน ふく"],
+      ["豊富","ほうふ","อุดมสมบูรณ์, หลากหลาย, มากมาย","abundant, rich, plentiful",10,"この店には品揃えが豊富なだけでなく価格も安い。","豊 อ่าน ほう (เสียงยาว) 富 อ่าน ふ ใช้กับประสบการณ์ ข้อมูล ทรัพยากร"],
+      ["適切","てきせつ","เหมาะสม, ถูกต้องตามกาลเทศะ","appropriate, suitable",10,"場面に合った適切な言葉を選ぶことが大切だ。","適 อ่าน てき 切 อ่าน せつ มักพบในโจทย์ข้อสอบ JLPT มาก!"],
+      ["正確","せいかく","แม่นยำ, ถูกต้องเป๊ะ","accurate, exact, precise",10,"時計が正確なので一分も遅れずに着いた。","พ้องเสียงกับ 性格 (นิสัย)! ดูตัว 正 (ถูกต้อง) = แม่นยำ"],
+      ["明確","めいかく","ชัดเจน, แจ่มแจ้ง","clear, definite, explicit",10,"計画の目的をもっと明確にしてから進めよう。","明 อ่าน めい 確 อ่าน かく เป็นคุณศัพท์ な"],
+      ["突然","とつぜん","กะทันหัน, จู่ๆ","suddenly, all of a sudden",10,"晴れていたのに突然強い雨が降り出した。","ไม่เกิดเสียงกัก อ่าน とつぜん (ไม่ใช่ とっぜん) พ้องความหมายกับ 急に"],
+      ["偶然","ぐうぜん","บังเอิญ","by chance, coincidence",10,"旅行先で偶然高校の同級生に会った。","偶 อ่าน ぐう (เสียงยาว) คู่ตรงข้ามคือ 必然 (หลีกเลี่ยงไม่ได้)"],
+      ["必然","ひつぜん","แน่นอนหลีกเลี่ยงไม่ได้, เป็นผลตามเหตุ","inevitable, necessary",10,"準備不足のまま試合に出れば負けるのは必然だ。","คู่ตรงข้ามของ 偶然 มักใช้ในรูป 必然的 (อย่างหลีกเลี่ยงไม่ได้)"],
+      ["当然","とうぜん","เป็นเรื่องธรรมดา, แน่นอนอยู่แล้ว","natural, as a matter of course",10,"約束を破れば怒られるのは当然だ。","当 อ่าน とう (เสียงยาว) 然 อ่าน ぜん ออกสอบ N3 บ่อยมาก"],
+      ["絶対","ぜったい","อย่างแน่นอน, เด็ดขาด","absolutely, definitely",10,"明日のテストは絶対に合格してみせる。","เสียงกัก! 絶 (ぜつ) + 対 (たい) → ぜったい ใช้ได้ทั้งบอกเล่าและปฏิเสธ"],
+      ["実際","じっさい","ความเป็นจริง, ตามจริง","reality, actual, in fact",10,"写真で見るより実際のほうがずっときれいだった。","เสียงกัก! 実 (じつ) + 際 (さい) → じっさい (ไม่ใช่ じつさい)"],
+      ["特別","とくべつ","พิเศษ","special, particular",10,"今日は母の誕生日なので特別な料理を作る。","別 อ่าน べつ (ไม่ใช่ ぺつ) ใช้เป็นคำวิเศษณ์ได้ (特別に)"],
+      ["普通","ふつう","ธรรมดา, ปกติ, ทั่วไป","normal, ordinary, usual",10,"休日は普通、家でゆっくり本を読んでいる。","普 อ่านเสียงสั้น ふ 通 อ่านเสียงยาว つう (ไม่ใช่ ふうつつ)"],
+      ["一般的","いっぱんてき","ทั่วไป, โดยทั่วไป","general, common, typical",10,"日本では春に新学期が始まるのが一般的だ。","เสียงกัก + ฮันดาคุอง! 一 (いち) + 般 (はん) → いっぱんてき"],
+      ["基本的","きほんてき","พื้นฐาน, โดยพื้นฐาน","basic, fundamental",10,"まずは基本的な文法をしっかり覚えよう。","基 อ่าน き 本 อ่าน ほん เป็นคุณศัพท์ な"],
+      ["具体的","ぐたいてき","เป็นรูปธรรม, ชัดเจนเจาะจง","concrete, specific",10,"もう少し具体的な例を挙げて説明してください。","具 อ่าน ぐ 体 อ่าน たい คู่ตรงข้ามคือ 抽象的 (นามธรรม)"],
+      ["積極的","せっきょくてき","กระตือรือร้น, เชิงรุก","active, positive, proactive",10,"授業中は積極的に質問するようにしている。","เสียงกัก! 積 (せき) + 極 (きょく) → せっきょくてき คู่ตรงข้ามคือ 消極的"],
+      ["消極的","しょうきょくてき","เฉื่อยชา, เชิงรับ, ไม่กล้าแสดงออก","passive, negative, reluctant",10,"失敗を恐れて新しい挑戦に消極的になってはいけない。","消 อ่าน しょう (เสียงยาว) คู่ตรงข้ามของ 積極的"],
+      ["選択","せんたく","การเลือก, ตัวเลือก","selection, choice",10,"四つの答えから正しいものを選択してください。","พ้องเสียงกับ 洗濯 (ซักผ้า)! ดูตัว 選 (เลือก) + 択 (扌 มือ)"],
+      ["共通","きょうつう","ที่มีร่วมกัน, ใช้ร่วมกัน","common, shared, mutual",10,"私と彼には音楽が好きという共通の趣味がある。","เสียงยาวทั้งคู่ きょうつう (ไม่ใช่ きょつう) วลีฮิต: 共通点 (จุดร่วม)"],
+      ["専門","せんもん","ความเชี่ยวชาญเฉพาะทาง, วิชาเอก","specialty, major",10,"大学での専門はアジア研究と日本語です。","門 อ่าน もん มักพบ 専門家 (ผู้เชี่ยวชาญ) / 専門学校"],
+      ["経験","けいけん","ประสบการณ์","experience",10,"海外で働いた経験はありますか。","経 อ่าน けい 験 อ่าน けん ระวังสับสนคันจิกับ 経済 (เศรษฐกิจ)"],
+      ["能力","のうりょく","ความสามารถ, สมรรถนะ","ability, capability",10,"日本語の能力を測るために試験を受ける。","能 อ่าน のう (เสียงยาว) 力 อ่าน りょく คือตัว N ใน JLPT (日本語能力試験)!"],
+      ["技術","ぎじゅつ","เทคโนโลยี, ทักษะเทคนิค","technology, technique, skill",10,"日本の伝統的な技術は世界中で高く評価されている。","技 อ่าน ぎ 術 อ่าน じゅつ (ไม่ใช่ しゅつ)"],
+      ["資格","しかく","คุณวุฒิ, ใบอนุญาตวิชาชีพ","qualification, license",10,"就職に有利な資格を取るために勉強している。","วลีฮิต: 資格を取る (สอบเอาใบเซอร์/คุณวุฒิ) พ้องเสียง 視覚 (การมองเห็น)"],
+      ["合格","ごうかく","สอบผ่าน, ผ่านเกณฑ์","passing an exam",10,"毎日勉強したおかげで試験に合格した。","ใช้คำช่วย に (試験に合格する) เสียงยาว ごうかく (ไม่ใช่ ごかく)"]
+    ];
+
+    /* ==========================================================================
+       3. COMPACT KANJI DICTIONARY FOR AUTO PER-KANJI BREAKDOWN
+       Format: "漢": ["Onyomi", "Kunyomi", "ความหมายไทย"]
+       ========================================================================== */
+    const KANJI_DB = {
+      "政":["セイ","まつりごと","การปกครอง"],"治":["ジ・チ","おさめる","บริหาร, รักษา"],"会":["カイ","あう","พบปะ, ประชุม"],"議":["ギ","-","อภิปราย, หารือ"],
+      "市":["シ","いち","เมือง, ตลาด"],"民":["ミン","たみ","ประชาชน"],"法":["ホウ","-","กฎหมาย, วิธี"],"律":["リツ","-","กฎเกณฑ์, จังหวะ"],
+      "選":["セン","えらぶ","เลือก"],"挙":["キョ","あげる","ยกขึ้น, เสนอชื่อ"],"戦":["セン","たたかう","รบ, แข่งขัน"],"争":["ソウ","あらそう","แย่งชิง, ขัดแย้ง"],
+      "平":["ヘイ・ビョウ","たいら","สงบ, ราบเรียบ"],"和":["ワ","やわらぐ","ปรองดอง, ญี่ปุ่น"],"権":["ケン","-","สิทธิ, อำนาจ"],"利":["リ","きく","ประโยชน์, ได้เปรียบ"],
+      "制":["セイ","-","ควบคุม, ระบบ"],"度":["ド","たび","ระดับ, ครั้ง"],"国":["コク","くに","ประเทศ"],"際":["サイ","きわ","ขอบ, ระหว่าง, โอกาส"],
+      "社":["シャ","やしろ","สังคม, บริษัท"],"規":["キ","-","มาตรฐาน, กฎ"],"則":["ソク","-","ข้อบังคับ"],"警":["ケイ","-","เตือน, ระวัง"],
+      "察":["サツ","-","สังเกต, ตรวจสอบ"],"犯":["ハン","おかす","กระทำผิด"],"罪":["ザイ","つみ","ความผิด, บาป"],"裁":["サイ","さばく","ตัดสินคดี, ตัดเย็บ"],
+      "判":["ハン・バン","-","วินิจฉัย, ตราประทับ"],"府":["フ","-","ศูนย์กลางรัฐบาล"],"首":["シュ","くび","หัว, ผู้นำ"],"都":["ト・ツ","みやこ","เมืองหลวง"],
+      "官":["カン","-","ข้าราชการ, รัฐ"],"庁":["チョウ","-","สำนักงานราชการ"],"反":["ハン","そる","ตรงข้าม, ต่อต้าน"],"対":["タイ","-","คู่กัน, ต้าน, ต่อ"],
+      "賛":["サン","-","เห็นด้วย, สนับสนุน"],"成":["セイ","なる","สำเร็จ, ก่อตั้ง"],"論":["ロン","-","ทฤษฎี, ถกเถียง"],"意":["イ","-","ความคิด, ความหมาย"],
+      "見":["ケン","みる","มองเห็น"],"責":["セキ","せめる","ภาระหน้าที่, ตำหนิ"],"任":["ニン","まかせる","มอบหมาย, หน้าที่"],"義":["ギ","-","ความถูกต้อง, หน้าที่"],
+      "務":["ム","つとめる","หน้าที่, งาน"],"自":["ジ","みずから","ตัวเอง"],"由":["ユウ","よし","สาเหตุ, ที่มา"],"等":["トウ・ドウ","ひとしい","เท่าเทียม, ระดับ"],
+      "災":["サイ","わざわい","ภัยพิบัติ"],"害":["ガイ","-","อันตราย, ความเสียหาย"],"被":["ヒ","こうむる","ได้รับ (ผลเสีย), สวมคลุม"],"策":["サク","-","แผนการ, มาตรการ"],
+      "経":["ケイ","へる","ผ่านไป, บริหาร"],"済":["ザイ・サイ","すむ","เสร็จสิ้น, ช่วยเหลือ"],"事":["ジ","こと","เรื่องราว, งาน"],"所":["ショ","ところ","สถานที่"],
+      "職":["ショク","-","อาชีพ, ตำแหน่ง"],"業":["ギョウ","わざ","กิจการ, อาชีพ"],"勤":["キン","つとめる","ทำงาน, ปฏิบัติหน้าที่"],"営":["エイ","いとなむ","ดำเนินกิจการ"],
+      "出":["シュツ","でる","ออก"],"張":["チョウ","はる","ขึง, กาง, ขยาย"],"連":["レン","つれる","เชื่อมต่อ, พาไป"],"絡":["ラク","からむ","พันกัน, เชื่อมโยง"],
+      "報":["ホウ","むくいる","แจ้งข่าว, ตอบแทน"],"告":["コク","つげる","บอกกล่าว"],"相":["ソウ","あい","ซึ่งกันและกัน"],"談":["ダン","-","พูดคุย"],
+      "確":["カク","たしか","แน่นอน"],"認":["ニン","みとめる","ยอมรับ, รับรู้"],"決":["ケツ","きめる","ตัดสินใจ"],"定":["テイ","さだめる","กำหนด, คงที่"],
+      "予":["ヨ","-","ล่วงหน้า"],"約":["ヤク","-","สัญญา, ประมาณ"],"準":["ジュン","-","มาตรฐาน, เตรียม"],"備":["ビ","そなえる","เตรียมพร้อม"],
+      "参":["サン","まいる","เข้าร่วม"],"加":["カ","くわえる","เพิ่มเข้าไป"],"担":["タン","になう","แบกรับ, ดูแล"],"当":["トウ","あたる","ตรง, รับผิดชอบ"],
+      "受":["ジュ","うける","รับ"],"付":["フ","つける","ติด, แนบ"],"収":["シュウ","おさめる","เก็บรับ, รายรับ"],"入":["ニュウ","いる・はいる","เข้า"],
+      "費":["ヒ","ついやす","ใช้จ่าย"],"用":["ヨウ","もちいる","ใช้, ธุระ"],"消":["ショウ","きえる","ดับ, ใช้หมดไป"],"資":["シ","-","ทรัพยากร, ทุน"],
+      "源":["ゲン","みなもと","แหล่งกำเนิด"],"料":["リョウ","-","วัสดุ, ค่าธรรมเนียม"],"契":["ケイ","ちぎる","ทำสัญญา"],"給":["キュウ","-","จัดหาให้, เงินเดือน"],
+      "貿":["ボウ","-","แลกเปลี่ยนสินค้า"],"易":["エキ・イ","やさしい","แลกเปลี่ยน, ง่าย"],"産":["サン","うむ","ผลิต, เกิด"],"生":["セイ","いきる・うむ","ชีวิต, เกิด"],
+      "益":["エキ","-","กำไร, ประโยชน์"],"輸":["ユ","-","ขนส่ง"],"説":["セツ・ゼツ","とく","อธิบาย"],"明":["メイ","あかるい","สว่าง, ชัดเจน"],
+      "発":["ハツ","-","ปล่อยออก, เริ่ม"],"表":["ヒョウ","あらわす・おもて","แสดง, ด้านหน้า"],"現":["ゲン","あらわれる","ปรากฏ, ปัจจุบัน"],"広":["コウ","ひろい","กว้าง"],
+      "記":["キ","しるす","จดบันทึก"],"情":["ジョウ","なさけ","อารมณ์, ข้อมูล"],"放":["ホウ","はなす","ปล่อย, แพร่ภาพ"],"送":["ソウ","おくる","ส่ง"],
+      "通":["ツウ","とおる","ผ่าน, เชื่อมต่อ"],"信":["シン","-","เชื่อถือ, ข่าวสาร"],"翻":["ホン","ひるがえる","พลิก, แปล"],"訳":["ヤク","わけ","แปล, เหตุผล"],
+      "返":["ヘン","かえす","คืน, ตอบกลับ"],"質":["シツ","-","คุณภาพ, ถาม"],"問":["モン","とう","ถาม"],"回":["カイ","まわる","รอบ, หมุนกลับ"],
+      "答":["トウ","こたえる","ตอบ"],"伝":["デン","つたえる","ส่งต่อ, ถ่ายทอด"],"言":["ゲン・ゴン","いう・こと","คำพูด"],"案":["アン","-","แผน, เสนอ, โต๊ะ"],
+      "内":["ナイ","うち","ภายใน"],"紹":["ショウ","-","แนะนำ, สืบต่อ"],"介":["カイ","-","เป็นตัวกลาง"],"招":["ショウ","まねく","เชิญ, กวักเรียก"],
+      "待":["タイ","まつ","รอคอย"],"挨":["アイ","-","ผลัก, ทักทาย"],"拶":["サツ","-","ใกล้ชิด, ตอบรับ"],"話":["ワ","はなす","พูดคุย, เรื่อง"],
+      "演":["エン","-","แสดง, บรรยาย"],"指":["シ","ゆび・さす","นิ้ว, ชี้"],"示":["ジ・シ","しめす","แสดงให้เห็น"],"題":["ダイ","-","หัวข้อ, โจทย์"],
+      "物":["ブツ・モツ","もの","สิ่งของ"],"語":["ゴ","かたる","ภาษา, เล่าเรื่อง"],"号":["ゴウ","-","หมายเลข, สัญลักษณ์"],"書":["ショ","かく","เขียน, หนังสือ"],
+      "類":["ルイ","-","ประเภท, คล้าย"],"録":["ロク","-","บันทึก"],"憶":["オク","-","จดจำ"],"提":["テイ","さげる","ยื่นเสนอ, ถือ"],
+      "申":["シン","もうす","แจ้ง, ยื่น"],"請":["セイ","こう","ขอร้อง, ยื่นคำร้อง"],"解":["カイ","とく","แก้, คลี่คลาย"],"理":["リ","-","เหตุผล, หลักการ"],
+      "断":["ダン","たつ・ことわる","ตัดขาด, ปฏิเสธ"],"識":["シキ","-","ความรู้, แยกแยะ"],"想":["ソウ","-","คิด, จินตนาการ"],"像":["ゾウ","-","รูปปั้น, ภาพ"],
+      "期":["キ","-","ช่วงเวลา, หวัง"],"希":["キ","-","หวัง, หายาก"],"望":["ボウ","のぞむ","ปรารถนา, มองไกล"],"計":["ケイ","はかる","วัด, คำนวณ, แผน"],
+      "画":["カク・ガ","-","ขีด, วางแผน, ภาพ"],"目":["モク","め","ตา, เป้าหมาย"],"的":["テキ","まと","เป้า, เชิง..."],"標":["ヒョウ","-","เครื่องหมาย, เป้า"],
+      "原":["ゲン","はら","ต้นกำเนิด, ทุ่ง"],"因":["イン","よる","สาเหตุ"],"結":["ケツ","むすぶ","ผูก, สรุปผล"],"果":["カ","はたす","ผลไม้, ผลลัพธ์"],
+      "影":["エイ","かげ","เงา"],"響":["キョウ","ひびく","สะท้อน, ก้อง"],"効":["コウ","きく","ได้ผล"],"関":["カン","せき","เกี่ยวข้อง, ด่าน"],
+      "係":["ケイ","かかり","เชื่อมโยง, ผู้ดูแล"],"比":["ヒ","くらべる","เปรียบเทียบ"],"較":["カク","-","เทียบเคียง"],"調":["チョウ","しらべる","ตรวจ, ปรับ"],
+      "査":["サ","-","ตรวจค้น"],"研":["ケン","とぐ","ลับคม, ศึกษา"],"究":["キュウ","きわめる","ค้นคว้าลึกซึ้ง"],"実":["ジツ","み","ความจริง, ผล"],
+      "験":["ケン","-","ทดสอบ, พิสูจน์"],"証":["ショウ","-","หลักฐาน, รับรอง"],"検":["ケン","-","ตรวจสอบ"],"討":["トウ","うつ","พิจารณา, โจมตี"],
+      "工":["コウ・ク","-","ช่าง, สร้าง"],"夫":["フ・フウ","おっと","สามี, คนงาน"],"努":["ド","つとめる","พยายาม"],"力":["リョク・リキ","ちから","พลัง"],
+      "功":["コウ","-","ผลงาน, ความสำเร็จ"],"変":["ヘン","かわる","เปลี่ยน"],"化":["カ","ばける","แปรสภาพ"],"更":["コウ","さらに","เปลี่ยนใหม่, ยิ่งขึ้น"],
+      "増":["ゾウ","ふえる","เพิ่ม"],"減":["ゲン","へる","ลด"],"少":["ショウ","すくない","น้อย"],"長":["チョウ","ながい","ยาว, เติบโต, หัวหน้า"],
+      "展":["テン","-","คลี่ออก, ขยาย"],"進":["シン","すすむ","ก้าวหน้า"],"歩":["ホ・ポ","あるく","เดิน, ก้าว"],"改":["カイ","あらためる","แก้ไขใหม่"],
+      "善":["ゼン","よい","ความดี"],"悪":["アク","わるい","เลว, แย่"],"状":["ジョウ","-","สภาพ, จดหมาย"],"態":["タイ","-","ท่าที, สภาพ"],
+      "況":["キョウ","-","สถานการณ์"],"様":["ヨウ","さま","ลักษณะ, ท่าน"],"子":["シ・ス","こ","เด็ก, สิ่งเล็ก"],"条":["ジョウ","-","ข้อ, เส้นสาย"],
+      "件":["ケン","-","เรื่อง, กรณี"],"程":["テイ","ほど","ระดับ, ประมาณ"],"割":["カツ","わる","แบ่ง, อัตราส่วน"],"合":["ゴウ","あう","รวม, ตรงกัน"],
+      "均":["キン","-","เท่ากัน, เฉลี่ย"],"全":["ゼン","すべて","ทั้งหมด"],"部":["ブ","-","ส่วน, แผนก"],"分":["ブン・フン","わける","แบ่ง, ส่วน"],
+      "体":["タイ","からだ","ร่างกาย, ทั้งมวล"],"面":["メン","おもて","ด้าน, หน้า"],"容":["ヨウ","-","บรรจุ, รูปทรง"],"種":["シュ","たね","เมล็ด, ชนิด"],
+      "特":["トク","-","พิเศษ"],"徴":["チョウ","-","สัญลักษณ์, ลักษณะ"],"性":["セイ","-","นิสัย, ธรรมชาติ, เพศ"],"傾":["ケイ","かたむく","เอียง, แนวโน้ม"],
+      "向":["コウ","むかう","มุ่งหน้า, ทิศทาง"],"限":["ゲン","かぎる","จำกัด"],"界":["カイ","-","ขอบเขต, โลก"],"満":["マン","みちる","เต็ม"],
+      "員":["イン","-","สมาชิก, พนักงาน"],"活":["カツ","-","มีชีวิตชีวา"],"習":["シュウ","ならう","ฝึกหัด, เรียน"],"慣":["カン","なれる","เคยชิน"],
+      "住":["ジュウ","すむ","อาศัย"],"宅":["タク","-","บ้านพัก"],"引":["イン","ひく","ดึง, ย้าย"],"越":["エツ","こす","ข้ามผ่าน"],
+      "掃":["ソウ","はく","กวาด"],"除":["ジョ・ジ","のぞく","ขจัดออก"],"洗":["セン","あらう","ล้าง, ซัก"],"濯":["タク","-","ซักล้าง"],
+      "整":["セイ","ととのえる","จัดระเบียบ"],"食":["ショク","たべる","กิน, อาหาร"],"栄":["エイ","さかえる","รุ่งเรือง, โภชนาการ"],"養":["ヨウ","やしなう","เลี้ยงดู, บำรุง"],
+      "健":["ケン","すこやか","แข็งแรง"],"康":["コウ","-","สุขภาพดี, สงบ"],"病":["ビョウ","やむ","ป่วย"],"気":["キ","-","อากาศ, จิตใจ"],
+      "療":["リョウ","-","บำบัดรักษา"],"薬":["ヤク","くすり","ยา"],"局":["キョク","-","หน่วยงาน, ร้าน"],"診":["シン","みる","ตรวจโรค"],
+      "交":["コウ","まじわる","แลกเปลี่ยน, ตัดกัน"],"乗":["ジョウ","のる","ขึ้นรถ, ขี่"],"車":["シャ","くるま","รถ"],"到":["トウ","-","มาถึง"],
+      "着":["チャク","つく・きる","ถึง, สวมใส่"],"過":["カ","すぎる","ผ่านเลย, เกิน"],"渋":["ジュウ","しぶい","ฝาด, ติดขัด"],"滞":["タイ","とどこおる","คั่งค้าง, พำนัก"],
+      "故":["コ","ゆえ","เก่า, เหตุ"],"危":["キ","あぶない","อันตราย"],"険":["ケン","けわしい","ชัน, อันตราย"],"安":["アン","やすい","สงบ, ถูก"],
+      "避":["ヒ","さける","หลีกเลี่ยง"],"難":["ナン","むずかしい","ยาก, ภัย"],"宿":["シュク","やど","ที่พัก"],"泊":["ハク","とまる","ค้างคืน"],
+      "在":["ザイ","ある","ดำรงอยู่"],"観":["カン","-","ชม, มอง"],"光":["コウ","ひかり","แสง"],"運":["ウン","はこぶ","ขนส่ง, โชค"],
+      "賃":["チン","-","ค่าจ้าง, ค่าโดยสาร"],"駐":["チュウ","-","จอด, ประจำการ"],"感":["カン","-","รู้สึก"],"持":["ジ","もつ","ถือ, มี"],
+      "心":["シン","こころ","หัวใจ, จิต"],"配":["ハイ・パイ","くばる","แจกจ่าย, ใส่ใจ"],"不":["フ・ブ","-","ไม่"],"緊":["キン","-","ตึงเครียด, แน่น"],
+      "足":["ソク","あし・たりる","เท้า, เพียงพอ"],"謝":["シャ","あやまる","ขอบคุณ, ขอโทษ"],"動":["ドウ","うごく","เคลื่อนไหว"],"興":["キョウ","おこる","ความสนใจ, รุ่งเรือง"],
+      "味":["ミ","あじ","รสชาติ"],"頼":["ライ","たのむ","พึ่งพา, ขอร้อง"],"疑":["ギ","うたがう","สงสัย"],"誤":["ゴ","あやまる","ผิดพลาด"],
+      "失":["シツ","うしなう","สูญเสีย, พลาด"],"敗":["ハイ","やぶれる","พ่ายแพ้"],"後":["コウ・ゴ","あと・うしろ","ภายหลัง"],"悔":["カイ","くいる","เสียใจภายหลัง"],
+      "我":["ガ","われ","ตัวฉัน"],"慢":["マン","-","โอหัง, อดกลั้น"],"応":["オウ","-","ตอบสนอง"],"援":["エン","-","ช่วยเหลือ"],
+      "協":["キョウ","-","ร่วมมือ"],"競":["キョウ","きそう","แข่งขัน"],"勝":["ショウ","かつ","ชนะ"],"北":["ホク・ボク","きた","ทิศเหนือ, พ่ายแพ้"],
+      "優":["ユウ","やさしい・すぐれる","ดีเลิศ, อ่อนโยน"],"格":["カク","-","ระดับ, ลักษณะ"],"礼":["レイ","-","เคารพ, มารยาท"],"儀":["ギ","-","พิธีการ, กิริยา"],
+      "親":["シン","おや・したしい","พ่อแม่, สนิท"],"切":["セツ","きる","ตัด, ใกล้ชิด"],"尊":["ソン","とうとい","สูงส่ง, เคารพ"],"敬":["ケイ","うやまう","นับถือ"],
+      "間":["カン","あいだ","ระหว่าง, ช่วง"],"時":["ジ","とき","เวลา"],"代":["ダイ","かわる","ยุค, แทนที่"],"将":["ショウ","-","อนาคต, แม่ทัพ"],
+      "来":["ライ","くる","มา"],"去":["キョ・コ","さる","จากไป, อดีต"],"昨":["サク","-","เมื่อวาน, ที่แล้ว"],"日":["ニチ・ジツ","ひ","วัน, อาทิตย์"],
+      "続":["ゾク","つづく","ต่อเนื่อง"],"瞬":["シュン","またたく","กะพริบตา"],"永":["エイ","ながい","ยืนยาว"],"遠":["エン","とおい","ไกล"],
+      "場":["ジョウ","ば","สถานที่"],"地":["チ・ジ","-","พื้นดิน"],"域":["イキ","-","เขตแดน"],"方":["ホウ","かた","ทิศทาง, วิธี"],
+      "郊":["コウ","-","ชานเมือง"],"外":["ガイ","そと","ภายนอก"],"周":["シュウ","まわり","รอบๆ"],"辺":["ヘン","あたり","แถบ, บริเวณ"],
+      "風":["フウ","かぜ","ลม, สไตล์"],"景":["ケイ","-","ทิวทัศน์"],"色":["ショク・シキ","いろ","สี, ลักษณะ"],"然":["ゼン","-","เช่นนั้น"],
+      "環":["カン","-","วงแหวน, รอบ"],"境":["キョウ","さかい","เขตแดน, สภาพ"],"候":["コウ","-","ฤดูกาล, คอย"],"温":["オン","あたたかい","อบอุ่น"],
+      "湿":["シツ","しめる","ชื้น"],"太":["タイ","ふとい","อ้วน, ใหญ่"],"陽":["ヨウ","-","แดด, บวก"],"球":["キュウ","たま","ลูกกลม"],
+      "宇":["ウ","-","จักรวาล, หลังคา"],"宙":["チュウ","-","อวกาศ"],"森":["シン","もり","ป่าทึบ"],"林":["リン","はやし","ป่าโปร่ง"],
+      "植":["ショク","うえる","ปลูก"],"届":["-","とどける","ส่งถึง"],"残":["ザン","のこる","เหลืออยู่"],"働":["ドウ","はたらく","ทำงาน"],
+      "守":["シュ","まもる","ปกป้อง, รักษา"],"助":["ジョ","たすける","ช่วยเหลือ"],"許":["キョ","ゆるす","อนุญาต, ให้อภัย"],"誘":["ユウ","さそう","ชักชวน"],
+      "迎":["ゲイ","むかえる","ต้อนรับ"],"訪":["ホウ","おとずれる","เยี่ยมเยือน"],"遅":["チ","おくれる・おそい","ช้า, สาย"],"慌":["コウ","あわてる","ลนลาน"],
+      "諦":["テイ","あきらめる","ตัดใจ, ยอมแพ้"],"支":["シ","ささえる","ค้ำจุน, สาขา"],"逃":["トウ","にげる","หนี"],"必":["ヒツ","かならず","แน่นอน"],
+      "要":["ヨウ","いる","จำเป็น, สำคัญ"],"重":["ジュウ","おもい","หนัก, สำคัญ"],"大":["ダイ・タイ","おおきい","ใหญ่"],"簡":["カン","-","เรียบง่าย"],
+      "単":["タン","-","เดี่ยว, ง่าย"],"複":["フク","-","ซ้อน, หลาย"],"雑":["ザツ","-","ปะปน, จิปาถะ"],"豊":["ホウ","ゆたか","อุดมสมบูรณ์"],
+      "富":["フ","とむ","มั่งคั่ง"],"適":["テキ","-","เหมาะสม"],"正":["セイ","ただしい","ถูกต้อง"],"突":["トツ","つく","พุ่ง, กะทันหัน"],
+      "偶":["グウ","たまたま","บังเอิญ, คู่"],"絶":["ゼツ","たえる","ขาดสะบั้น, ยิ่งยวด"],"別":["ベツ","わかれる","แยก, อื่น"],"普":["フ","-","ทั่วไป"],
+      "一":["イチ","ひとつ","หนึ่ง"],"般":["ハン","-","ประเภท, ทั่วไป"],"基":["キ","もと","รากฐาน"],"本":["ホン","もと","ต้น, หนังสือ"],
+      "具":["グ","-","เครื่องมือ, พร้อม"],"積":["セキ","つむ","สะสม, กอง"],"極":["キョク","きわめる","สุดขั้ว"],"択":["タク","-","คัดเลือก"],
+      "共":["キョウ","とも","ร่วมกัน"],"専":["セン","もっぱら","เฉพาะทาง"],"門":["モン","かど","ประตู"],"能":["ノウ","-","ความสามารถ"],
+      "技":["ギ","わざ","ฝีมือ, เทคนิค"],"術":["ジュツ","-","ศิลปะ, เทคนิค"]
+    };
+
+    /* ==========================================================================
+       4. NORMALIZE VOCAB & VERIFY EXACT 300 UNIQUE ENTRIES
+       ========================================================================== */
+    const BASE_VOCAB = RAW_VOCAB.map((row, idx) => ({
+      id: idx + 1,
+      word: row[0],
+      reading: row[1],
+      meaningTH: row[2],
+      meaningEN: row[3],
+      deck: row[4],
+      sentenceFull: row[5],
+      tip: row[6]
+    }));
+
+    // Self-check integrity on boot (zero duplicates, exact 300 count)
+    (function verifyVocabIntegrity() {
+      const seen = new Set();
+      let dup = 0;
+      for (const item of BASE_VOCAB) {
+        if (seen.has(item.word)) dup++;
+        seen.add(item.word);
+      }
+      if (BASE_VOCAB.length !== 300 || dup > 0) {
+        console.error("Vocab integrity error:", BASE_VOCAB.length, "duplicates:", dup);
+      }
+    })();
+
+    /* ==========================================================================
+       5. STORAGE & STATE MANAGEMENT
+       ========================================================================== */
+    const STORAGE_KEY = "n3_kanji_forge_v2_300";
+
+    const defaultProgress = {
+      theme: "dark",
+      jpFont: "mincho",
+      masteredIds: [],
+      bookmarkedIds: [],
+      weakCounts: {},
+      totalAnswered: 0,
+      totalCorrect: 0,
+      bestCombo: 0,
+      notes: {},
+      customWords: []
+    };
+
+    let progress = loadProgress();
+    let allVocab = [];
+
+    const config = {
+      mode: "mix",
+      deck: "all",       // "all" | "1".."10" | "weak" | "unmastered" | "bookmarked"
+      count: 10,         // 10 | 20 | 30 | 50 | "all"
+      timerSec: 0,       // 0 | 15 | 10
+      shuffle: true
+    };
+
+    let game = {
+      active: false,
+      queue: [],
+      index: 0,
+      score: 0,
+      combo: 0,
+      maxCombo: 0,
+      correctCount: 0,
+      missedItems: [],
+      answered: false,
+      furiganaVisible: false,
+      currentOptions: [],
+      forgeTargetTokens: [],
+      forgeTiles: [],
+      forgeSelected: [],
+      timerId: null,
+      timeLeftMs: 0,
+      timerTotalMs: 0
+    };
+
+    // Vocabulary Browser Pagination State (30 cards/page for zero iOS lag)
+    const PAGE_SIZE = 30;
+    let vocabFilter = {
+      search: "",
+      deck: "all",
+      status: "all",
+      page: 1,
+      expandedIds: new Set()
+    };
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...defaultProgress };
+        const p = JSON.parse(raw);
+        return {
+          ...defaultProgress,
+          ...p,
+          masteredIds: Array.isArray(p.masteredIds) ? p.masteredIds : [],
+          bookmarkedIds: Array.isArray(p.bookmarkedIds) ? p.bookmarkedIds : [],
+          weakCounts: p.weakCounts && typeof p.weakCounts === "object" ? p.weakCounts : {},
+          notes: p.notes && typeof p.notes === "object" ? p.notes : {},
+          customWords: Array.isArray(p.customWords) ? p.customWords : []
+        };
+      } catch (e) {
+        return { ...defaultProgress };
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+      } catch (e) { /* Ignore private-mode quota error */ }
+    }
+
+    function rebuildVocabList() {
+      allVocab = [...BASE_VOCAB, ...progress.customWords];
+      populateDeckSelectors();
+      document.getElementById("deckCountBadge").textContent = `${allVocab.length} คำ`;
+    }
+
+    /* ==========================================================================
+       6. UTILITIES (Escape, Shuffle, Toast, Speech API, Kanji Breakdown, Smart Traps)
+       ========================================================================== */
+    function escapeHTML(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    function speakJapanese(text) {
+      try {
+        if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
+          showToast("อุปกรณ์นี้ไม่รองรับการอ่านออกเสียง");
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "ja-JP";
+        u.rate = 0.92;
+        const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+        const ja = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("ja"));
+        if (ja) u.voice = ja;
+        window.speechSynthesis.speak(u);
+      } catch (e) {
+        showToast("ไม่สามารถเล่นเสียงได้ในขณะนี้");
+      }
+    }
+
+    function isMastered(id) { return progress.masteredIds.includes(id); }
+    function isBookmarked(id) { return progress.bookmarkedIds.includes(id); }
+    function isWeak(id) { return (progress.weakCounts[id] || 0) > 0; }
+
+    function toggleMastered(id) {
+      const idx = progress.masteredIds.indexOf(id);
+      if (idx >= 0) progress.masteredIds.splice(idx, 1);
+      else progress.masteredIds.push(id);
+      saveProgress();
+      populateDeckSelectors();
+      return isMastered(id);
+    }
+
+    function toggleBookmark(id) {
+      const idx = progress.bookmarkedIds.indexOf(id);
+      if (idx >= 0) progress.bookmarkedIds.splice(idx, 1);
+      else progress.bookmarkedIds.push(id);
+      saveProgress();
+      populateDeckSelectors();
+      return isBookmarked(id);
+    }
+
+    function saveNote(id, text) {
+      const val = text.trim();
+      if (val) progress.notes[id] = val;
+      else delete progress.notes[id];
+      saveProgress();
+      showToast("บันทึกโน้ตช่วยจำแล้ว");
+    }
+
+    function isKanjiChar(ch) {
+      return /[\u4e00-\u9faf]/.test(ch);
+    }
+
+    // Build HTML breakdown for every Kanji character in a word using KANJI_DB
+    function buildKanjiBreakdownHTML(word) {
+      const chars = Array.from(word).filter(isKanjiChar);
+      const unique = Array.from(new Set(chars));
+      if (unique.length === 0) return `<div style="color:var(--text-muted);">ไม่มีคันจิในคำนี้</div>`;
+      return unique.map(ch => {
+        const info = KANJI_DB[ch];
+        if (!info) {
+          return `<div class="kanji-chip"><span class="kanji-char-box">${escapeHTML(ch)}</span><div><strong>${escapeHTML(ch)}</strong></div></div>`;
+        }
+        return `
+          <div class="kanji-chip">
+            <span class="kanji-char-box">${escapeHTML(ch)}</span>
+            <div>
+              <div><strong class="jp" style="color:var(--accent);">音: ${escapeHTML(info[0])}</strong> <span class="jp" style="color:var(--text-muted);">/ 訓: ${escapeHTML(info[1])}</span></div>
+              <div style="font-size:0.84rem;">${escapeHTML(info[2])}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Smart JLPT Reading Distractor Generator (促音 っ / 長音 う・い / 濁音・半濁音 traps)
+    function generateReadingDistractors(item) {
+      const r = item.reading;
+      const candidates = new Set();
+
+      const voiceMap = {
+        "か":"が","き":"ぎ","く":"ぐ","け":"げ","こ":"ご",
+        "が":"か","ぎ":"き","ぐ":"く","げ":"け","ご":"こ",
+        "さ":"ざ","し":"じ","す":"ず","せ":"ぜ","そ":"ぞ",
+        "ざ":"さ","じ":"し","ず":"す","ぜ":"せ","ぞ":"そ",
+        "た":"だ","ち":"じ","つ":"づ","て":"で","と":"ど",
+        "だ":"た","で":"て","ど":"と",
+        "は":"ば","ひ":"び","ふ":"ぶ","へ":"べ","ほ":"ぼ",
+        "ば":"ぱ","び":"ぴ","ぶ":"ぷ","べ":"ぺ","ぼ":"ぽ",
+        "ぱ":"は","ぴ":"ひ","ぷ":"ふ","ぺ":"へ","ぽ":"ほ"
+      };
+
+      // 1. Long vowel traps (remove or add う / い)
+      if (r.includes("う")) candidates.add(r.replace("う", ""));
+      if (r.includes("い") && r.length >= 3) {
+        const idx = r.indexOf("い");
+        if (idx > 0 && "えけせせてねへめれげぜでべぺ".includes(r[idx - 1])) {
+          candidates.add(r.slice(0, idx) + r.slice(idx + 1));
+        }
+      }
+      // Add う after o-row kana when missing
+      for (let i = 0; i < r.length - 1; i++) {
+        if ("おこそとのほもよろごぞどぼぽょゅ".includes(r[i]) && r[i + 1] !== "う") {
+          candidates.add(r.slice(0, i + 1) + "う" + r.slice(i + 1));
+          break;
+        }
+      }
+
+      // 2. Sokuon (っ) traps
+      if (r.includes("っ")) {
+        candidates.add(r.replace("っ", "つ"));
+        candidates.add(r.replace("っ", ""));
+      } else if (r.includes("つ") && r.indexOf("つ") > 0 && r.indexOf("つ") < r.length - 1) {
+        candidates.add(r.replace("つ", "っ"));
+      } else if (r.includes("く") && r.indexOf("く") > 0 && r.indexOf("く") < r.length - 1) {
+        candidates.add(r.replace("く", "っ"));
+      }
+
+      // 3. Dakuten / Handakuten voicing traps on each character
+      const chars = Array.from(r);
+      for (let i = 0; i < chars.length; i++) {
+        if (voiceMap[chars[i]]) {
+          const copy = chars.slice();
+          copy[i] = voiceMap[chars[i]];
+          candidates.add(copy.join(""));
+        }
+      }
+
+      // Remove exact match or malformed strings
+      candidates.delete(r);
+      const valid = Array.from(candidates).filter(c => c.length >= 2 && !c.startsWith("っ") && !c.startsWith("ん"));
+      const picked = shuffleArray(valid).slice(0, 3);
+
+      // Fallback from similar-length real readings if fewer than 3
+      if (picked.length < 3) {
+        const others = shuffleArray(allVocab.filter(w => w.reading !== r && Math.abs(w.reading.length - r.length) <= 1));
+        for (const w of others) {
+          if (!picked.includes(w.reading)) picked.push(w.reading);
+          if (picked.length >= 3) break;
+        }
+      }
+      return picked.slice(0, 3);
+    }
+
+    // Tokenize a word for Kanji Forge (each Kanji char separate + trailing kana kept together as okurigana tile)
+    function tokenizeForForge(word) {
+      const tokens = [];
+      let kanaBuf = "";
+      for (const ch of Array.from(word)) {
+        if (isKanjiChar(ch)) {
+          if (kanaBuf) { tokens.push(kanaBuf); kanaBuf = ""; }
+          tokens.push(ch);
+        } else {
+          kanaBuf += ch;
+        }
+      }
+      if (kanaBuf) tokens.push(kanaBuf);
+      return tokens;
+    }
+
+    /* ==========================================================================
+       7. THEME, FONT SELECTOR & TAB NAVIGATION
+       ========================================================================== */
+    function applyTheme(theme) {
+      progress.theme = theme;
+      if (theme === "light") {
+        document.documentElement.setAttribute("data-theme", "light");
+        document.getElementById("themeToggleBtn").textContent = "🌙";
+        document.querySelector('meta[name="theme-color"]').setAttribute("content", "#f4f1e8");
+      } else {
+        document.documentElement.removeAttribute("data-theme");
+        document.getElementById("themeToggleBtn").textContent = "☀️";
+        document.querySelector('meta[name="theme-color"]').setAttribute("content", "#0f172a");
+      }
+      saveProgress();
+    }
+
+    function applyFont(fontKey) {
+      progress.jpFont = fontKey;
+      document.documentElement.setAttribute("data-jpfont", fontKey);
+      document.getElementById("fontSelector").value = fontKey;
+      saveProgress();
+    }
+
+    let currentTab = "play";
+    function switchTab(tabName) {
+      if (currentTab === "play" && tabName !== "play" && game.active) stopTimer();
+      currentTab = tabName;
+
+      document.querySelectorAll(".tab-panel").forEach(el => el.classList.add("hidden"));
+      document.getElementById("tab-" + tabName).classList.remove("hidden");
+
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+
+      if (tabName === "vocab") {
+        renderVocabBank();
+      } else if (tabName === "stats") {
+        renderStats();
+      } else if (tabName === "play") {
+        populateDeckSelectors();
+        if (game.active && !game.answered && config.timerSec > 0 && game.timeLeftMs > 0) {
+          resumeTimer();
+        }
+      }
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    /* ==========================================================================
+       8. DECK DROPDOWNS (PLAY & VOCAB BROWSER)
+       ========================================================================== */
+    function populateDeckSelectors() {
+      const total = allVocab.length;
+      const weakN = allVocab.filter(w => isWeak(w.id)).length;
+      const unmN = allVocab.filter(w => !isMastered(w.id)).length;
+      const bmN = allVocab.filter(w => isBookmarked(w.id)).length;
+
+      const playSel = document.getElementById("deckSelect");
+      const prevPlay = config.deck;
+      let playHTML = `
+        <option value="all">คำศัพท์ทั้งหมด (${total} คำ)</option>
+        <option value="weak">🔥 คำที่ตอบผิดบ่อย (${weakN} คำ)</option>
+        <option value="unmastered">📌 เฉพาะคำที่ยังไม่จำ (${unmN} คำ)</option>
+        <option value="bookmarked">★ คำที่บุ๊กมาร์กไว้ (${bmN} คำ)</option>
+        <optgroup label="เลือกตามชุดคำศัพท์ (10 ชุด ชุดละ 30 คำ)">
+      `;
+      for (let d = 1; d <= 10; d++) {
+        const cnt = allVocab.filter(w => w.deck === d).length;
+        playHTML += `<option value="${d}">${escapeHTML(DECK_NAMES[d])} (${cnt} คำ)</option>`;
+      }
+      if (progress.customWords.length > 0) {
+        playHTML += `<option value="custom">คำศัพท์ที่นำเข้าเพิ่ม (${progress.customWords.length} คำ)</option>`;
+      }
+      playHTML += `</optgroup>`;
+      playSel.innerHTML = playHTML;
+      playSel.value = prevPlay;
+
+      const vocabSel = document.getElementById("vocabDeckSelect");
+      const prevVocab = vocabFilter.deck;
+      let vHTML = `<option value="all">ทุกชุด (${total} คำ)</option>`;
+      for (let d = 1; d <= 10; d++) {
+        const cnt = allVocab.filter(w => w.deck === d).length;
+        vHTML += `<option value="${d}">${escapeHTML(DECK_NAMES[d])} (${cnt})</option>`;
+      }
+      if (progress.customWords.length > 0) {
+        vHTML += `<option value="custom">คำศัพท์นำเข้าเพิ่ม (${progress.customWords.length})</option>`;
+      }
+      vocabSel.innerHTML = vHTML;
+      vocabSel.value = prevVocab;
+    }
+
+    function showSetupAlert(msg) {
+      const box = document.getElementById("setupAlert");
+      if (!msg) { box.classList.add("hidden"); box.textContent = ""; }
+      else { box.textContent = msg; box.classList.remove("hidden"); }
+    }
+
+    /* ==========================================================================
+       9. GAME ENGINE
+       ========================================================================== */
+    function getFilteredDeck(customSubset) {
+      if (Array.isArray(customSubset) && customSubset.length > 0) return customSubset.slice();
+      if (config.deck === "all") return allVocab.slice();
+      if (config.deck === "weak") return allVocab.filter(w => isWeak(w.id));
+      if (config.deck === "unmastered") return allVocab.filter(w => !isMastered(w.id));
+      if (config.deck === "bookmarked") return allVocab.filter(w => isBookmarked(w.id));
+      if (config.deck === "custom") return allVocab.filter(w => w.deck === "custom");
+      const dNum = Number(config.deck);
+      return allVocab.filter(w => w.deck === dNum);
+    }
+
+    function startGame(customSubset = null) {
+      showSetupAlert("");
+      let pool = getFilteredDeck(customSubset);
+
+      if (pool.length === 0) {
+        const msgs = {
+          weak: "ยังไม่มีคำที่ตอบผิดบ่อย ลองฝึกชุดคำศัพท์ทั้งหมดหรือเลือก Deck 1–10 ก่อนนะครับ",
+          unmastered: "🎉 ยอดเยี่ยม! คุณทำเครื่องหมาย 'จำได้แล้ว' ครบทุกคำแล้ว",
+          bookmarked: "ยังไม่มีคำที่บุ๊กมาร์กไว้ กดปุ่ม ★ เพื่อเก็บคำที่อยากทวนได้ทั้งในเกมและในคลังคำศัพท์"
+        };
+        showSetupAlert(msgs[config.deck] || "ไม่พบคำศัพท์ในชุดที่เลือก");
+        return;
+      }
+
+      if (config.shuffle) pool = shuffleArray(pool);
+
+      const limit = customSubset
+        ? pool.length
+        : (config.count === "all" ? pool.length : Math.min(Number(config.count), pool.length));
+      const selected = pool.slice(0, limit);
+
+      const subModes = ["reading", "meaning", "forge", "context"];
+      const queue = selected.map((item, idx) => ({
+        item,
+        subMode: config.mode === "mix"
+          ? subModes[config.shuffle ? Math.floor(Math.random() * subModes.length) : (idx % subModes.length)]
+          : config.mode
+      }));
+
+      game = {
+        active: true,
+        queue,
+        index: 0,
+        score: 0,
+        combo: 0,
+        maxCombo: 0,
+        correctCount: 0,
+        missedItems: [],
+        answered: false,
+        furiganaVisible: false,
+        currentOptions: [],
+        forgeTargetTokens: [],
+        forgeTiles: [],
+        forgeSelected: [],
+        timerId: null,
+        timeLeftMs: 0,
+        timerTotalMs: 0
+      };
+
+      document.getElementById("setupView").classList.add("hidden");
+      document.getElementById("summaryView").classList.add("hidden");
+      document.getElementById("gameView").classList.remove("hidden");
+      renderCurrentQuestion();
+    }
+
+    function quitGame() {
+      stopTimer();
+      game.active = false;
+      document.getElementById("gameView").classList.add("hidden");
+      document.getElementById("summaryView").classList.add("hidden");
+      document.getElementById("setupView").classList.remove("hidden");
+      populateDeckSelectors();
+    }
+
+    function updateHUD() {
+      const total = game.queue.length;
+      const cur = Math.min(game.index + 1, total);
+      document.getElementById("hudProgress").textContent = `${cur} / ${total}`;
+      document.getElementById("hudScore").textContent = `คะแนน ${game.score}`;
+      document.getElementById("hudCombo").textContent = `🔥 ${game.combo}`;
+      document.getElementById("roundProgressBar").style.transform = `scaleX(${game.index / Math.max(1, total)})`;
+    }
+
+    function startTimer() {
+      stopTimer();
+      const timerTrack = document.getElementById("timerTrack");
+      const hudTimer = document.getElementById("hudTimer");
+      const timerBar = document.getElementById("timerBar");
+
+      if (!config.timerSec || config.timerSec <= 0) {
+        timerTrack.classList.add("hidden");
+        hudTimer.classList.add("hidden");
+        return;
+      }
+
+      game.timerTotalMs = config.timerSec * 1000;
+      game.timeLeftMs = game.timerTotalMs;
+      timerTrack.classList.remove("hidden");
+      hudTimer.classList.remove("hidden");
+      timerBar.classList.remove("danger");
+      timerBar.style.transform = "scaleX(1)";
+      hudTimer.textContent = `⏱️ ${config.timerSec}s`;
+      resumeTimer();
+    }
+
+    function resumeTimer() {
+      stopTimer();
+      let lastTick = performance.now();
+      const timerBar = document.getElementById("timerBar");
+      const hudTimer = document.getElementById("hudTimer");
+
+      game.timerId = setInterval(() => {
+        if (!game.active || game.answered) { stopTimer(); return; }
+        const now = performance.now();
+        game.timeLeftMs = Math.max(0, game.timeLeftMs - (now - lastTick));
+        lastTick = now;
+
+        const ratio = game.timeLeftMs / game.timerTotalMs;
+        timerBar.style.transform = `scaleX(${ratio})`;
+        hudTimer.textContent = `⏱️ ${Math.ceil(game.timeLeftMs / 1000)}s`;
+        if (ratio <= 0.3) timerBar.classList.add("danger");
+
+        if (game.timeLeftMs <= 0) {
+          stopTimer();
+          if (!game.answered) finalizeAnswer(false, game.queue[game.index].item, "หมดเวลา (Time Up)");
+        }
+      }, 100);
+    }
+
+    function stopTimer() {
+      if (game.timerId) { clearInterval(game.timerId); game.timerId = null; }
+    }
+
+    function pickDistractorWords(targetItem, count = 3) {
+      const others = allVocab.filter(w => w.id !== targetItem.id && w.word !== targetItem.word);
+      const sameDeck = shuffleArray(others.filter(w => w.deck === targetItem.deck));
+      const diffDeck = shuffleArray(others.filter(w => w.deck !== targetItem.deck));
+      const combined = [...sameDeck.slice(0, 2), ...diffDeck];
+      const unique = [];
+      const seen = new Set([targetItem.word]);
+      for (const w of combined) {
+        if (!seen.has(w.word)) { seen.add(w.word); unique.push(w); }
+        if (unique.length >= count) break;
+      }
+      return unique;
+    }
+
+    function renderCurrentQuestion() {
+      const entry = game.queue[game.index];
+      const item = entry.item;
+      const subMode = entry.subMode;
+
+      game.answered = false;
+      game.furiganaVisible = false;
+      game.forgeSelected = [];
+      updateHUD();
+
+      const badge = document.getElementById("questionTypeBadge");
+      const furiganaBtn = document.getElementById("furiganaToggleBtn");
+      const promptBody = document.getElementById("promptBody");
+      const feedbackPanel = document.getElementById("feedbackPanel");
+      const kbdHint = document.getElementById("kbdHint");
+
+      feedbackPanel.classList.add("hidden");
+      feedbackPanel.innerHTML = "";
+      furiganaBtn.classList.add("hidden");
+      furiganaBtn.textContent = "แสดงเสียงอ่าน";
+
+      if (subMode === "reading") {
+        // Authentic JLPT 文字 style: underlined word inside exam sentence + large display
+        badge.textContent = "🗣️ อ่านเสียง (JLPT 文字)";
+        const safeSent = escapeHTML(item.sentenceFull);
+        const safeWord = escapeHTML(item.word);
+        const underlinedSent = safeSent.replace(safeWord, `<span class="exam-underline">${safeWord}</span>`);
+        promptBody.innerHTML = `
+          <div class="exam-sentence-box">${underlinedSent}</div>
+          <div class="kanji-hero">${safeWord}</div>
+          <div class="prompt-sub" style="font-size:0.86rem;">เลือกคำอ่านฮิรางานะของคำที่ขีดเส้นใต้ให้ถูกต้อง</div>
+        `;
+
+        const distractors = generateReadingDistractors(item);
+        const options = shuffleArray([
+          { label: item.reading, sub: "", isCorrect: true, isJP: true },
+          ...distractors.map(r => ({ label: r, sub: "", isCorrect: false, isJP: true }))
+        ]);
+        game.currentOptions = options;
+        renderChoiceOptions(options, true);
+        kbdHint.innerHTML = `คีย์ลัด PC: <strong>1–4</strong> เลือกคำอ่าน • <strong>Enter/Space</strong> ข้อถัดไป • <strong>S</strong> ฟังเสียง • <strong>M</strong> จำได้แล้ว`;
+
+      } else if (subMode === "meaning") {
+        badge.textContent = "💡 ความหมาย (ไทย + EN)";
+        furiganaBtn.classList.remove("hidden");
+        promptBody.innerHTML = `
+          <div id="meaningFurigana" class="furigana-hint" style="visibility:hidden;">${escapeHTML(item.reading)}</div>
+          <div class="kanji-hero">${escapeHTML(item.word)}</div>
+          <div class="prompt-sub">เลือกความหมายภาษาไทยและอังกฤษที่ถูกต้อง</div>
+        `;
+
+        const others = pickDistractorWords(item, 3);
+        const options = shuffleArray([
+          { label: item.meaningTH, sub: item.meaningEN, isCorrect: true, isJP: false },
+          ...others.map(w => ({ label: w.meaningTH, sub: w.meaningEN, isCorrect: false, isJP: false }))
+        ]);
+        game.currentOptions = options;
+        renderChoiceOptions(options, false);
+        kbdHint.innerHTML = `คีย์ลัด PC: <strong>1–4</strong> เลือกความหมาย • <strong>Enter/Space</strong> ข้อถัดไป • <strong>S</strong> ฟังเสียง • <strong>M</strong> จำได้แล้ว`;
+
+      } else if (subMode === "context") {
+        badge.textContent = "📝 ข้อสอบจริง (JLPT 語彙)";
+        const safeSent = escapeHTML(item.sentenceFull);
+        const safeWord = escapeHTML(item.word);
+        const maskedSent = safeSent.includes(safeWord)
+          ? safeSent.replace(safeWord, `<span class="blank-slot">　　</span>`)
+          : `${safeSent} <span class="blank-slot">　　</span>`;
+
+        promptBody.innerHTML = `
+          <div class="exam-sentence-box">${maskedSent}</div>
+          <div class="prompt-sub" style="font-size:0.86rem;">เลือกคำศัพท์ที่เติมลงในช่องว่างได้ถูกต้องตามแนวข้อสอบ JLPT N3</div>
+        `;
+
+        const others = pickDistractorWords(item, 3);
+        const options = shuffleArray([
+          { label: item.word, sub: "", isCorrect: true, isJP: true },
+          ...others.map(w => ({ label: w.word, sub: "", isCorrect: false, isJP: true }))
+        ]);
+        game.currentOptions = options;
+        renderChoiceOptions(options, true);
+        kbdHint.innerHTML = `คีย์ลัด PC: <strong>1–4</strong> เลือกคำศัพท์ • <strong>Enter/Space</strong> ข้อถัดไป • <strong>S</strong> ฟังเสียง • <strong>M</strong> จำได้แล้ว`;
+
+      } else if (subMode === "forge") {
+        badge.textContent = "🧩 ผสมคันจิ (Kanji Forge)";
+        const tokens = tokenizeForForge(item.word);
+        game.forgeTargetTokens = tokens;
+
+        const safeSent = escapeHTML(item.sentenceFull);
+        const safeWord = escapeHTML(item.word);
+        const clueSent = safeSent.replace(safeWord, `<span class="blank-slot">（　）</span>`);
+
+        promptBody.innerHTML = `
+          <div class="furigana-hint" style="font-size:1.38rem;">${escapeHTML(item.reading)}</div>
+          <div style="font-size:1.1rem; font-weight:700; margin-top:4px;">${escapeHTML(item.meaningTH)}</div>
+          <div class="prompt-sub" style="margin-top:2px;">${escapeHTML(item.meaningEN)}</div>
+          <div class="exam-sentence-box" style="font-size:1rem; padding:10px 13px; margin-top:10px;">${clueSent}</div>
+          <div class="prompt-sub" style="font-size:0.8rem; color:var(--text-muted);">แตะประกอบตัวอักษร ${tokens.length} ช่องตามลำดับให้ถูกต้อง</div>
+        `;
+
+        setupForgeTiles(item, tokens);
+        renderForgeArea();
+        kbdHint.innerHTML = `คีย์ลัด PC: <strong>1–8</strong> เลือกแผ่นตัวอักษร • <strong>Backspace</strong> ย้อนกลับ • <strong>Enter/Space</strong> ข้อถัดไป • <strong>S</strong> ฟังเสียง`;
+      }
+
+      startTimer();
+    }
+
+    function renderChoiceOptions(options, twoCol) {
+      const answerArea = document.getElementById("answerArea");
+      answerArea.innerHTML = `
+        <div class="options-grid ${twoCol ? "two-col" : ""}">
+          ${options.map((opt, i) => `
+            <button type="button" class="option-btn" data-opt-index="${i}">
+              <span class="option-key">${i + 1}</span>
+              <div>
+                <div class="option-main ${opt.isJP ? "jp" : ""}">${escapeHTML(opt.label)}</div>
+                ${opt.sub ? `<div class="option-sub">${escapeHTML(opt.sub)}</div>` : ""}
+              </div>
+            </button>
+          `).join("")}
+        </div>
+      `;
+
+      answerArea.querySelectorAll(".option-btn").forEach(btn => {
+        btn.addEventListener("click", () => handleChoiceSelect(Number(btn.dataset.optIndex)));
+      });
+    }
+
+    function handleChoiceSelect(idx) {
+      if (game.answered || idx < 0 || idx >= game.currentOptions.length) return;
+      stopTimer();
+      const entry = game.queue[game.index];
+      const chosen = game.currentOptions[idx];
+
+      document.querySelectorAll("#answerArea .option-btn").forEach((btn, i) => {
+        btn.disabled = true;
+        if (game.currentOptions[i].isCorrect) btn.classList.add("is-correct");
+        else if (i === idx && !chosen.isCorrect) btn.classList.add("is-wrong");
+      });
+
+      finalizeAnswer(chosen.isCorrect, entry.item);
+    }
+
+    /* ---------- Kanji Forge Tile Mode ---------- */
+    function setupForgeTiles(targetItem, targetTokens) {
+      const usedSet = new Set(targetTokens);
+      const kanjiDistractors = [];
+      const kanaDistractors = [];
+
+      const others = shuffleArray(allVocab.filter(w => w.id !== targetItem.id));
+      for (const w of others) {
+        const toks = tokenizeForForge(w.word);
+        for (const tk of toks) {
+          if (usedSet.has(tk)) continue;
+          if (isKanjiChar(tk[0])) {
+            if (kanjiDistractors.length < 10) { usedSet.add(tk); kanjiDistractors.push(tk); }
+          } else {
+            if (kanaDistractors.length < 4) { usedSet.add(tk); kanaDistractors.push(tk); }
+          }
+        }
+        if (kanjiDistractors.length >= 10 && kanaDistractors.length >= 4) break;
+      }
+
+      const hasKana = targetTokens.some(t => !isKanjiChar(t[0]));
+      const neededTotal = 8;
+      const neededDist = Math.max(4, neededTotal - targetTokens.length);
+      const distList = hasKana
+        ? [...kanjiDistractors.slice(0, neededDist - 1), ...kanaDistractors.slice(0, 1)]
+        : kanjiDistractors.slice(0, neededDist);
+
+      const combined = shuffleArray([...targetTokens, ...distList.slice(0, neededDist)]);
+      game.forgeTiles = combined.map(text => ({ text, used: false }));
+      game.forgeSelected = [];
+    }
+
+    function renderForgeArea() {
+      const targetLen = game.forgeTargetTokens.length;
+      const answerArea = document.getElementById("answerArea");
+
+      const slotsHTML = Array.from({ length: targetLen }, (_, idx) => {
+        const tileIdx = game.forgeSelected[idx];
+        const ch = tileIdx !== undefined ? game.forgeTiles[tileIdx].text : "";
+        return `<div class="forge-slot ${ch ? "filled" : ""}" id="forgeSlot_${idx}">${escapeHTML(ch)}</div>`;
+      }).join("");
+
+      const tilesHTML = game.forgeTiles.map((tile, i) => `
+        <button type="button" class="kanji-tile ${tile.text.length > 1 ? "small-kana" : ""} ${tile.used ? "used" : ""}" data-tile-idx="${i}" ${game.answered ? "disabled" : ""}>
+          <span class="tile-hotkey">${i + 1}</span>
+          ${escapeHTML(tile.text)}
+        </button>
+      `).join("");
+
+      answerArea.innerHTML = `
+        <div class="forge-slots">${slotsHTML}</div>
+        <div class="forge-controls">
+          <button type="button" class="btn btn-secondary btn-sm" id="forgeUndoBtn" ${game.forgeSelected.length === 0 || game.answered ? "disabled" : ""}>⌫ ย้อนกลับ</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="forgeClearBtn" ${game.forgeSelected.length === 0 || game.answered ? "disabled" : ""}>✕ ล้างทั้งหมด</button>
+        </div>
+        <div class="tile-grid">${tilesHTML}</div>
+      `;
+
+      answerArea.querySelectorAll(".kanji-tile").forEach(btn => {
+        btn.addEventListener("click", () => handleForgeTileTap(Number(btn.dataset.tileIdx)));
+      });
+      const undoBtn = document.getElementById("forgeUndoBtn");
+      const clearBtn = document.getElementById("forgeClearBtn");
+      if (undoBtn) undoBtn.addEventListener("click", handleForgeUndo);
+      if (clearBtn) clearBtn.addEventListener("click", handleForgeClear);
+    }
+
+    function handleForgeTileTap(tileIdx) {
+      if (game.answered) return;
+      const tile = game.forgeTiles[tileIdx];
+      if (!tile || tile.used) return;
+
+      const targetLen = game.forgeTargetTokens.length;
+      if (game.forgeSelected.length >= targetLen) return;
+
+      tile.used = true;
+      game.forgeSelected.push(tileIdx);
+      renderForgeArea();
+
+      if (game.forgeSelected.length === targetLen) {
+        stopTimer();
+        const entry = game.queue[game.index];
+        const assembled = game.forgeSelected.map(i => game.forgeTiles[i].text).join("");
+        const isCorrect = assembled === entry.item.word;
+
+        for (let i = 0; i < targetLen; i++) {
+          const slotEl = document.getElementById("forgeSlot_" + i);
+          if (slotEl) {
+            slotEl.classList.remove("filled");
+            slotEl.classList.add(isCorrect ? "is-correct" : "is-wrong");
+          }
+        }
+        document.querySelectorAll("#answerArea button").forEach(b => b.disabled = true);
+        finalizeAnswer(isCorrect, entry.item);
+      }
+    }
+
+    function handleForgeUndo() {
+      if (game.answered || game.forgeSelected.length === 0) return;
+      const last = game.forgeSelected.pop();
+      game.forgeTiles[last].used = false;
+      renderForgeArea();
+    }
+
+    function handleForgeClear() {
+      if (game.answered || game.forgeSelected.length === 0) return;
+      game.forgeSelected.forEach(i => { game.forgeTiles[i].used = false; });
+      game.forgeSelected = [];
+      renderForgeArea();
+    }
+
+    /* ---------- Answer Finalization & Rich Explanation Card ---------- */
+    function finalizeAnswer(isCorrect, item, customLabel = null) {
+      game.answered = true;
+      progress.totalAnswered += 1;
+
+      let pts = 0;
+      if (isCorrect) {
+        game.correctCount += 1;
+        game.combo += 1;
+        if (game.combo > game.maxCombo) game.maxCombo = game.combo;
+        if (game.combo > progress.bestCombo) progress.bestCombo = game.combo;
+        pts = 10 + Math.min(game.combo - 1, 5) * 2;
+        game.score += pts;
+        progress.totalCorrect += 1;
+        if (progress.weakCounts[item.id] > 0) {
+          progress.weakCounts[item.id] -= 1;
+          if (progress.weakCounts[item.id] <= 0) delete progress.weakCounts[item.id];
+        }
+      } else {
+        game.combo = 0;
+        if (!game.missedItems.some(m => m.id === item.id)) game.missedItems.push(item);
+        progress.weakCounts[item.id] = (progress.weakCounts[item.id] || 0) + 1;
+      }
+
+      saveProgress();
+      updateHUD();
+
+      // Fill blank slot if present
+      const blankSlot = document.querySelector(".blank-slot");
+      if (blankSlot) {
+        blankSlot.textContent = item.word;
+        blankSlot.style.color = isCorrect ? "var(--correct)" : "var(--wrong)";
+        blankSlot.style.borderColor = isCorrect ? "var(--correct)" : "var(--wrong)";
+      }
+      const furi = document.getElementById("meaningFurigana");
+      if (furi) furi.style.visibility = "visible";
+
+      renderFeedbackPanel(isCorrect, item, pts, customLabel);
+    }
+
+    function renderFeedbackPanel(isCorrect, item, pts, customLabel) {
+      const panel = document.getElementById("feedbackPanel");
+      const mastered = isMastered(item.id);
+      const bookmarked = isBookmarked(item.id);
+      const existingNote = progress.notes[item.id] || "";
+      const isLast = game.index >= game.queue.length - 1;
+
+      const safeSent = escapeHTML(item.sentenceFull);
+      const safeWord = escapeHTML(item.word);
+      const highlightedSent = safeSent.replace(safeWord, `<span class="exam-underline">${safeWord}</span>`);
+
+      panel.className = `card feedback-panel ${isCorrect ? "correct" : "wrong"}`;
+      panel.innerHTML = `
+        <div class="feedback-banner">
+          <div class="feedback-status">${isCorrect ? "✅ ถูกต้อง!" : `❌ ${customLabel || "ยังไม่ถูก"}`}</div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            ${isCorrect ? `<span class="badge badge-correct">+${pts} คะแนน</span>` : `<span class="badge badge-wrong">เพิ่มเข้าคำผิดบ่อย</span>`}
+            ${game.combo >= 2 ? `<span class="badge badge-amber">🔥 คอมโบ ${game.combo}</span>` : ""}
+          </div>
+        </div>
+
+        <div class="word-summary-row">
+          <div>
+            <div>
+              <span class="word-big">${escapeHTML(item.word)}</span>
+              <span class="word-reading">${escapeHTML(item.reading)}</span>
+            </div>
+            <div class="meaning-line">${escapeHTML(item.meaningTH)}</div>
+            <div class="meaning-en">${escapeHTML(item.meaningEN)}</div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="icon-btn" id="fbBookmarkBtn" aria-label="บุ๊กมาร์ก" title="บุ๊กมาร์กคำนี้">${bookmarked ? "★" : "☆"}</button>
+            <button type="button" class="icon-btn" id="fbSpeakWordBtn" aria-label="ฟังเสียงคำศัพท์" title="ฟังเสียงคำศัพท์">🔊</button>
+          </div>
+        </div>
+
+        <div class="detail-box">
+          <span class="detail-label">แยกคันจิรายตัว (音読み / 訓読み / ความหมาย)</span>
+          <div class="kanji-chip-list">${buildKanjiBreakdownHTML(item.word)}</div>
+        </div>
+
+        <div class="detail-box">
+          <span class="detail-label">ตัวอย่างประโยคแนวข้อสอบ JLPT N3</span>
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+            <div class="jp" style="font-size:1.05rem; line-height:1.8;">${highlightedSent}</div>
+            <button type="button" class="icon-btn" id="fbSpeakSentBtn" style="min-width:38px; min-height:38px; font-size:0.95rem;" aria-label="ฟังเสียงประโยค">🔊</button>
+          </div>
+        </div>
+
+        <div class="detail-box">
+          <span class="detail-label">จุดระวังและทริคข้อสอบ (Exam Tip)</span>
+          <div>💡 ${escapeHTML(item.tip)}</div>
+        </div>
+
+        <div class="detail-box" style="margin-bottom:0;">
+          <span class="detail-label">📝 โน้ตช่วยจำส่วนตัว (บันทึกอัตโนมัติ)</span>
+          <input type="text" id="fbNoteInput" class="input-field" style="min-height:42px; padding:8px 11px; font-size:0.88rem;" placeholder="พิมพ์ทริคจำของตัวเอง..." value="${escapeHTML(existingNote)}">
+        </div>
+
+        <div class="feedback-actions">
+          <button type="button" id="fbMasterBtn" class="btn ${mastered ? "btn-success" : "btn-secondary"}">
+            ${mastered ? "✓ จำได้แล้ว" : "○ ทำเครื่องหมายจำได้แล้ว"}
+          </button>
+          <button type="button" id="nextQuestionBtn" class="btn btn-primary">
+            ${isLast ? "ดูสรุปผลรอบนี้ →" : "ข้อถัดไป →"}
+          </button>
+        </div>
+      `;
+
+      document.getElementById("fbSpeakWordBtn").addEventListener("click", () => speakJapanese(item.word));
+      document.getElementById("fbSpeakSentBtn").addEventListener("click", () => speakJapanese(item.sentenceFull));
+
+      const bmBtn = document.getElementById("fbBookmarkBtn");
+      bmBtn.style.color = bookmarked ? "var(--amber)" : "";
+      bmBtn.addEventListener("click", () => {
+        const nowBm = toggleBookmark(item.id);
+        bmBtn.textContent = nowBm ? "★" : "☆";
+        bmBtn.style.color = nowBm ? "var(--amber)" : "";
+        showToast(nowBm ? "บุ๊กมาร์กคำศัพท์แล้ว ★" : "นำออกจากบุ๊กมาร์กแล้ว");
+      });
+
+      // Auto-save memo on change/blur
+      let memoDebounce = null;
+      document.getElementById("fbNoteInput").addEventListener("input", (e) => {
+        clearTimeout(memoDebounce);
+        const val = e.target.value;
+        memoDebounce = setTimeout(() => {
+          if (val.trim()) progress.notes[item.id] = val.trim();
+          else delete progress.notes[item.id];
+          saveProgress();
+        }, 350);
+      });
+
+      document.getElementById("fbMasterBtn").addEventListener("click", (e) => {
+        const nowM = toggleMastered(item.id);
+        e.currentTarget.className = `btn ${nowM ? "btn-success" : "btn-secondary"}`;
+        e.currentTarget.textContent = nowM ? "✓ จำได้แล้ว" : "○ ทำเครื่องหมายจำได้แล้ว";
+        showToast(nowM ? "บันทึกว่า 'จำได้แล้ว' ✓" : "นำกลับเข้าชุดยังไม่จำ");
+      });
+
+      document.getElementById("nextQuestionBtn").addEventListener("click", goToNextQuestion);
+
+      if (window.innerWidth < 768) {
+        panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
+    function goToNextQuestion() {
+      if (!game.active || !game.answered) return;
+      game.index += 1;
+      if (game.index >= game.queue.length) showSummary();
+      else {
+        renderCurrentQuestion();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
+    function showSummary() {
+      stopTimer();
+      game.active = false;
+      document.getElementById("gameView").classList.add("hidden");
+      document.getElementById("summaryView").classList.remove("hidden");
+
+      const total = game.queue.length;
+      const pct = total > 0 ? Math.round((game.correctCount / total) * 100) : 0;
+
+      document.getElementById("sumAccuracy").textContent = `${pct}%`;
+      document.getElementById("sumScore").textContent = game.score;
+      document.getElementById("sumCombo").textContent = game.maxCombo;
+
+      const missedSec = document.getElementById("missedSection");
+      const perfectBan = document.getElementById("perfectBanner");
+      const retryBtn = document.getElementById("retryMissedBtn");
+
+      if (game.missedItems.length > 0) {
+        missedSec.classList.remove("hidden");
+        perfectBan.classList.add("hidden");
+        retryBtn.classList.remove("hidden");
+        document.getElementById("missedCountText").textContent = game.missedItems.length;
+        document.getElementById("missedList").innerHTML = game.missedItems.map(item => `
+          <div class="detail-box" style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+            <div>
+              <strong class="jp" style="font-size:1.15rem;">${escapeHTML(item.word)}</strong>
+              <span class="jp" style="color:var(--accent); font-weight:700; margin-left:5px;">${escapeHTML(item.reading)}</span>
+              <div style="font-size:0.84rem; color:var(--text-secondary);">${escapeHTML(item.meaningTH)} (${escapeHTML(item.meaningEN)})</div>
+            </div>
+            <button type="button" class="icon-btn sum-speak-btn" data-word="${escapeHTML(item.word)}" style="min-width:38px; min-height:38px;" aria-label="ฟังเสียง">🔊</button>
+          </div>
+        `).join("");
+        document.querySelectorAll(".sum-speak-btn").forEach(b => {
+          b.addEventListener("click", () => speakJapanese(b.dataset.word));
+        });
+      } else {
+        missedSec.classList.add("hidden");
+        perfectBan.classList.remove("hidden");
+        retryBtn.classList.add("hidden");
+      }
+      populateDeckSelectors();
+    }
+
+    /* ==========================================================================
+       10. PAGINATED VOCABULARY BROWSER (30 CARDS / PAGE FOR ZERO LAG ON iPad)
+       ========================================================================== */
+    function renderVocabBank() {
+      const q = vocabFilter.search.trim().toLowerCase();
+      const filtered = allVocab.filter(item => {
+        if (vocabFilter.deck !== "all") {
+          if (vocabFilter.deck === "custom" && item.deck !== "custom") return false;
+          if (vocabFilter.deck !== "custom" && item.deck !== Number(vocabFilter.deck)) return false;
+        }
+        if (vocabFilter.status === "weak" && !isWeak(item.id)) return false;
+        if (vocabFilter.status === "mastered" && !isMastered(item.id)) return false;
+        if (vocabFilter.status === "unmastered" && isMastered(item.id)) return false;
+        if (vocabFilter.status === "bookmarked" && !isBookmarked(item.id)) return false;
+        if (q) {
+          const hay = `${item.word} ${item.reading} ${item.meaningTH} ${item.meaningEN} ${item.tip}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+      if (vocabFilter.page > totalPages) vocabFilter.page = totalPages;
+      if (vocabFilter.page < 1) vocabFilter.page = 1;
+
+      const start = (vocabFilter.page - 1) * PAGE_SIZE;
+      const pageItems = filtered.slice(start, start + PAGE_SIZE);
+
+      document.getElementById("vocabFilteredCount").textContent = filtered.length;
+      document.getElementById("vocabPageBadge").textContent = `หน้า ${vocabFilter.page} / ${totalPages}`;
+
+      const pagHTML = totalPages > 1 ? `
+        <button type="button" class="btn btn-secondary btn-sm pg-prev" ${vocabFilter.page <= 1 ? "disabled" : ""}>← ก่อนหน้า</button>
+        <span class="page-info">แสดง ${start + 1}–${Math.min(start + PAGE_SIZE, filtered.length)} จาก ${filtered.length} คำ</span>
+        <button type="button" class="btn btn-secondary btn-sm pg-next" ${vocabFilter.page >= totalPages ? "disabled" : ""}>ถัดไป →</button>
+      ` : `<span class="page-info">แสดงทั้งหมด ${filtered.length} คำ</span>`;
+
+      document.getElementById("topPagination").innerHTML = pagHTML;
+      document.getElementById("bottomPagination").innerHTML = totalPages > 1 ? pagHTML : "";
+
+      document.querySelectorAll(".pg-prev").forEach(b => b.addEventListener("click", () => {
+        vocabFilter.page -= 1; renderVocabBank(); window.scrollTo({ top: 0, behavior: "smooth" });
+      }));
+      document.querySelectorAll(".pg-next").forEach(b => b.addEventListener("click", () => {
+        vocabFilter.page += 1; renderVocabBank(); window.scrollTo({ top: 0, behavior: "smooth" });
+      }));
+
+      const container = document.getElementById("vocabListContainer");
+      if (pageItems.length === 0) {
+        container.innerHTML = `<div class="card" style="text-align:center; color:var(--text-muted);">ไม่พบคำศัพท์ที่ตรงกับเงื่อนไขการค้นหา</div>`;
+        return;
+      }
+
+      container.innerHTML = pageItems.map(item => {
+        const expanded = vocabFilter.expandedIds.has(item.id);
+        const mastered = isMastered(item.id);
+        const bookmarked = isBookmarked(item.id);
+        const misses = progress.weakCounts[item.id] || 0;
+        const note = progress.notes[item.id] || "";
+        const deckLabel = item.deck === "custom" ? "นำเข้าเพิ่ม" : `Deck ${item.deck}`;
+
+        return `
+          <article class="vocab-card" data-vid="${item.id}">
+            <div class="vocab-head" data-toggle-id="${item.id}">
+              <div style="flex:1; min-width:0;">
+                <div>
+                  <span class="vocab-word">${escapeHTML(item.word)}</span>
+                  <span class="vocab-reading">${escapeHTML(item.reading)}</span>
+                </div>
+                <div style="font-weight:700; font-size:0.93rem; margin-top:2px;">${escapeHTML(item.meaningTH)}</div>
+                <div style="font-size:0.83rem; color:var(--text-muted);">${escapeHTML(item.meaningEN)}</div>
+                <div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:6px;">
+                  <span class="badge badge-accent">${deckLabel}</span>
+                  ${mastered ? `<span class="badge badge-correct">✓ จำได้แล้ว</span>` : ""}
+                  ${bookmarked ? `<span class="badge badge-amber">★ บุ๊กมาร์ก</span>` : ""}
+                  ${misses > 0 ? `<span class="badge badge-wrong">ผิด ${misses}</span>` : ""}
+                </div>
+              </div>
+              <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                <button type="button" class="icon-btn vb-speak" data-word="${escapeHTML(item.word)}" aria-label="ฟังเสียง">🔊</button>
+                <span style="color:var(--text-muted); font-size:0.85rem; padding:4px;">${expanded ? "▲" : "▼"}</span>
+              </div>
+            </div>
+
+            ${expanded ? `
+              <div class="vocab-details">
+                <div style="display:flex; gap:8px; margin-bottom:10px;">
+                  <button type="button" class="btn btn-sm ${mastered ? "btn-success" : "btn-secondary"} vb-master" data-id="${item.id}" style="flex:1;">
+                    ${mastered ? "✓ จำได้แล้ว" : "○ จำได้แล้ว"}
+                  </button>
+                  <button type="button" class="btn btn-sm ${bookmarked ? "btn-amber" : "btn-secondary"} vb-bm" data-id="${item.id}" style="flex:1;">
+                    ${bookmarked ? "★ บุ๊กมาร์กแล้ว" : "☆ บุ๊กมาร์ก"}
+                  </button>
+                </div>
+
+                <div class="detail-box">
+                  <span class="detail-label">แยกคันจิรายตัว</span>
+                  <div class="kanji-chip-list">${buildKanjiBreakdownHTML(item.word)}</div>
+                </div>
+
+                <div class="detail-box">
+                  <span class="detail-label">ตัวอย่างประโยค</span>
+                  <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                    <div class="jp" style="font-size:1.02rem; line-height:1.75;">${escapeHTML(item.sentenceFull)}</div>
+                    <button type="button" class="icon-btn vb-speak-sent" data-sent="${escapeHTML(item.sentenceFull)}" style="min-width:36px; min-height:36px; font-size:0.9rem;">🔊</button>
+                  </div>
+                </div>
+
+                <div class="detail-box">
+                  <span class="detail-label">จุดระวังข้อสอบ</span>
+                  <div>💡 ${escapeHTML(item.tip)}</div>
+                </div>
+
+                <div class="note-row">
+                  <input type="text" class="input-field vb-note-input" data-id="${item.id}" style="min-height:40px; padding:7px 10px; font-size:0.86rem;" placeholder="เพิ่มโน้ตช่วยจำ..." value="${escapeHTML(note)}">
+                  <button type="button" class="btn btn-secondary btn-sm vb-save-note" data-id="${item.id}">บันทึก</button>
+                </div>
+              </div>
+            ` : ""}
+          </article>
+        `;
+      }).join("");
+
+      // Bind card listeners
+      container.querySelectorAll(".vocab-head").forEach(head => {
+        head.addEventListener("click", (e) => {
+          if (e.target.closest(".vb-speak")) return;
+          const id = Number(head.dataset.toggleId);
+          if (vocabFilter.expandedIds.has(id)) vocabFilter.expandedIds.delete(id);
+          else vocabFilter.expandedIds.add(id);
+          renderVocabBank();
+        });
+      });
+      container.querySelectorAll(".vb-speak").forEach(btn => {
+        btn.addEventListener("click", (e) => { e.stopPropagation(); speakJapanese(btn.dataset.word); });
+      });
+      container.querySelectorAll(".vb-speak-sent").forEach(btn => {
+        btn.addEventListener("click", () => speakJapanese(btn.dataset.sent));
+      });
+      container.querySelectorAll(".vb-master").forEach(btn => {
+        btn.addEventListener("click", () => { toggleMastered(Number(btn.dataset.id)); renderVocabBank(); });
+      });
+      container.querySelectorAll(".vb-bm").forEach(btn => {
+        btn.addEventListener("click", () => { toggleBookmark(Number(btn.dataset.id)); renderVocabBank(); });
+      });
+      container.querySelectorAll(".vb-save-note").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = Number(btn.dataset.id);
+          const inp = container.querySelector(`.vb-note-input[data-id="${id}"]`);
+          if (inp) saveNote(id, inp.value);
+        });
+      });
+    }
+
+    /* ==========================================================================
+       11. STATS & DATA TAB
+       ========================================================================== */
+    function renderStats() {
+      const total = allVocab.length;
+      const masteredCount = allVocab.filter(w => isMastered(w.id)).length;
+      const weakItems = allVocab
+        .filter(w => isWeak(w.id))
+        .sort((a, b) => (progress.weakCounts[b.id] || 0) - (progress.weakCounts[a.id] || 0));
+
+      const mPct = total > 0 ? Math.round((masteredCount / total) * 100) : 0;
+      const accPct = progress.totalAnswered > 0 ? Math.round((progress.totalCorrect / progress.totalAnswered) * 100) : 0;
+
+      document.getElementById("statMasteredRatio").textContent = `${masteredCount} / ${total} คำ`;
+      document.getElementById("statMasteredPct").textContent = `${mPct}%`;
+      document.getElementById("statMasteredBar").style.transform = `scaleX(${mPct / 100})`;
+      document.getElementById("statAccuracy").textContent = `${accPct}%`;
+      document.getElementById("statBestCombo").textContent = progress.bestCombo;
+      document.getElementById("statWeakCount").textContent = weakItems.length;
+
+      const quickBtn = document.getElementById("quickLaunchWeakBtn");
+      quickBtn.disabled = weakItems.length === 0;
+      quickBtn.textContent = weakItems.length > 0
+        ? `🔥 ทวนคำที่ผิดบ่อยทันที (${weakItems.length} คำ)`
+        : "✅ ยังไม่มีคำที่ตอบผิดบ่อยในขณะนี้";
+
+      // Per-deck breakdown (Deck 1-10)
+      let deckHTML = "";
+      for (let d = 1; d <= 10; d++) {
+        const items = allVocab.filter(w => w.deck === d);
+        const m = items.filter(w => isMastered(w.id)).length;
+        const pct = items.length ? Math.round((m / items.length) * 100) : 0;
+        deckHTML += `
+          <div class="cat-row">
+            <div class="cat-row-head">
+              <span>${escapeHTML(DECK_NAMES[d])}</span>
+              <span style="color:var(--text-muted); flex-shrink:0;">${m} / ${items.length} (${pct}%)</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="transform:scaleX(${pct / 100}); background:var(--accent);"></div>
+            </div>
+          </div>
+        `;
+      }
+      document.getElementById("deckStatsList").innerHTML = deckHTML;
+
+      // Top weak words list
+      const weakBox = document.getElementById("weakWordsPreview");
+      if (weakItems.length === 0) {
+        weakBox.innerHTML = `<div style="color:var(--text-muted); font-size:0.88rem;">ยังไม่มีคำที่ตอบผิดบ่อย เล่นเกมเพื่อเริ่มเก็บสถิติได้เลย</div>`;
+      } else {
+        weakBox.innerHTML = weakItems.slice(0, 15).map(item => `
+          <div class="detail-box" style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+            <div>
+              <strong class="jp" style="font-size:1.15rem;">${escapeHTML(item.word)}</strong>
+              <span class="jp" style="color:var(--accent); font-weight:700; margin-left:6px;">${escapeHTML(item.reading)}</span>
+              <div style="font-size:0.84rem; color:var(--text-secondary);">${escapeHTML(item.meaningTH)} (${escapeHTML(item.meaningEN)})</div>
+            </div>
+            <span class="badge badge-wrong">ผิด ${progress.weakCounts[item.id]}</span>
+          </div>
+        `).join("");
+      }
+    }
+
+    /* ==========================================================================
+       12. MODALS (RESET & EXPORT/IMPORT JSON/CSV)
+       ========================================================================== */
+    function openModal(html) {
+      document.getElementById("modalContent").innerHTML = html;
+      document.getElementById("modalOverlay").classList.remove("hidden");
+    }
+
+    function closeModal() {
+      document.getElementById("modalOverlay").classList.add("hidden");
+      document.getElementById("modalContent").innerHTML = "";
+    }
+
+    function copyTextFallback(text) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        return true;
+      } catch (e) { return false; }
+    }
+
+    function openResetModal() {
+      openModal(`
+        <div class="modal-header">
+          <h3 class="modal-title">รีเซ็ตสถิติการเรียน</h3>
+          <button type="button" class="icon-btn" id="closeModalBtn" aria-label="ปิด">✕</button>
+        </div>
+        <p style="color:var(--text-secondary); font-size:0.9rem; margin-top:0;">
+          เลือกล้างเฉพาะประวัติคะแนน/จำได้แล้ว หรือล้างทั้งหมดรวมถึงโน้ตช่วยจำและคำศัพท์ที่นำเข้าเพิ่ม
+        </p>
+        <div style="display:flex; flex-direction:column; gap:9px; margin-top:14px;">
+          <button type="button" class="btn btn-amber btn-full" id="confirmResetStatsBtn">ล้างเฉพาะสถิติและสถานะคำศัพท์</button>
+          <button type="button" class="btn btn-danger btn-full" id="confirmResetAllBtn">ล้างข้อมูลทั้งหมด</button>
+          <button type="button" class="btn btn-secondary btn-full" id="cancelResetBtn">ยกเลิก</button>
+        </div>
+      `);
+
+      document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+      document.getElementById("cancelResetBtn").addEventListener("click", closeModal);
+
+      document.getElementById("confirmResetStatsBtn").addEventListener("click", () => {
+        progress.masteredIds = [];
+        progress.weakCounts = {};
+        progress.totalAnswered = 0;
+        progress.totalCorrect = 0;
+        progress.bestCombo = 0;
+        saveProgress();
+        populateDeckSelectors();
+        renderStats();
+        closeModal();
+        showToast("รีเซ็ตสถิติเรียบร้อยแล้ว");
+      });
+
+      document.getElementById("confirmResetAllBtn").addEventListener("click", () => {
+        const keepTheme = progress.theme;
+        const keepFont = progress.jpFont;
+        progress = { ...defaultProgress, theme: keepTheme, jpFont: keepFont };
+        saveProgress();
+        rebuildVocabList();
+        renderStats();
+        closeModal();
+        showToast("ล้างข้อมูลทั้งหมดเรียบร้อยแล้ว");
+      });
+    }
+
+    function openImportExportModal() {
+      const sampleCSV = `word,reading,meaningTH,meaningEN,sentenceFull,tip
+注意,ちゅうい,ความระมัดระวัง,caution / attention,車に注意して道を渡ってください。,ใช้คู่กับ に (車に注意する)`;
+
+      openModal(`
+        <div class="modal-header">
+          <h3 class="modal-title">นำเข้า / ส่งออกข้อมูล (JSON / CSV)</h3>
+          <button type="button" class="icon-btn" id="closeModalBtn" aria-label="ปิด">✕</button>
+        </div>
+        <p style="font-size:0.84rem; color:var(--text-secondary); margin-top:0;">
+          คัดลอกสำรองความคืบหน้าและโน้ต (Progress JSON) หรือวางคำศัพท์จาก Google Sheets (CSV / JSON Array) เพื่อนำเข้าเพิ่มเติมได้เลย
+        </p>
+
+        <div style="display:flex; flex-wrap:wrap; gap:7px; margin-bottom:12px;">
+          <button type="button" class="btn btn-secondary btn-sm" id="exportProgressBtn" style="flex:1;">📋 สำรองสถิติ+โน้ต (JSON)</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="exportVocabBtn" style="flex:1;">📚 คัดลอก 300 คำ (JSON)</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="fillSampleCsvBtn" style="flex:1;">📄 ดูตัวอย่าง CSV</button>
+        </div>
+
+        <label class="setup-label" for="importTextarea">วาง Progress JSON (กู้คืน) หรือ Vocab JSON/CSV (เพิ่มคำศัพท์)</label>
+        <textarea id="importTextarea" class="textarea-field" style="min-height:130px; font-family:monospace; font-size:0.78rem;" placeholder="วางข้อมูล JSON หรือ CSV ที่นี่..."></textarea>
+        <div id="importErrorMsg" style="color:var(--wrong); font-size:0.83rem; margin-top:6px;" class="hidden"></div>
+
+        <div style="display:flex; gap:8px; margin-top:14px;">
+          <button type="button" class="btn btn-primary" id="runImportBtn" style="flex:1;">นำเข้าข้อมูล</button>
+          <button type="button" class="btn btn-secondary" id="cancelImportBtn">ปิด</button>
+        </div>
+      `);
+
+      document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+      document.getElementById("cancelImportBtn").addEventListener("click", closeModal);
+
+      document.getElementById("exportProgressBtn").addEventListener("click", () => {
+        const ok = copyTextFallback(JSON.stringify({ type: "n3_forge_progress", data: progress }, null, 2));
+        showToast(ok ? "คัดลอกข้อมูลสำรองความคืบหน้าแล้ว" : "คัดลอกไม่สำเร็จ");
+      });
+
+      document.getElementById("exportVocabBtn").addEventListener("click", () => {
+        const ok = copyTextFallback(JSON.stringify(allVocab, null, 2));
+        showToast(ok ? `คัดลอกคลังคำศัพท์ ${allVocab.length} คำแล้ว` : "คัดลอกไม่สำเร็จ");
+      });
+
+      document.getElementById("fillSampleCsvBtn").addEventListener("click", () => {
+        document.getElementById("importTextarea").value = sampleCSV;
+      });
+
+      document.getElementById("runImportBtn").addEventListener("click", () => {
+        const raw = document.getElementById("importTextarea").value.trim();
+        const errBox = document.getElementById("importErrorMsg");
+        errBox.classList.add("hidden");
+        if (!raw) {
+          errBox.textContent = "กรุณาวางข้อมูล JSON หรือ CSV ก่อนนำเข้า";
+          errBox.classList.remove("hidden");
+          return;
+        }
+
+        try {
+          if (raw.startsWith("{")) {
+            const obj = JSON.parse(raw);
+            if (obj.type === "n3_forge_progress" && obj.data) {
+              progress = { ...defaultProgress, ...obj.data };
+              saveProgress();
+              applyTheme(progress.theme || "dark");
+              applyFont(progress.jpFont || "mincho");
+              rebuildVocabList();
+              renderStats();
+              closeModal();
+              showToast("กู้คืนสถิติและโน้ตเรียบร้อยแล้ว!");
+              return;
+            }
+            throw new Error("รูปแบบ Progress JSON ไม่ถูกต้อง");
+          }
+
+          let parsedItems = [];
+          if (raw.startsWith("[")) {
+            parsedItems = JSON.parse(raw);
+            if (!Array.isArray(parsedItems)) throw new Error("JSON ต้องเป็น Array");
+          } else {
+            const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            if (lines.length < 2) throw new Error("CSV ต้องมีแถวหัวตารางและข้อมูลอย่างน้อย 1 แถว");
+            const headers = lines[0].split(",").map(h => h.trim());
+            for (let i = 1; i < lines.length; i++) {
+              const cols = lines[i].split(",").map(c => c.trim());
+              const o = {};
+              headers.forEach((h, idx) => { o[h] = cols[idx] || ""; });
+              parsedItems.push(o);
+            }
+          }
+
+          let added = 0;
+          let nextId = Math.max(1000, ...allVocab.map(w => Number(w.id) || 0)) + 1;
+          parsedItems.forEach(item => {
+            const w = item.word || item.w;
+            const r = item.reading || item.r;
+            const th = item.meaningTH || item.th;
+            if (!w || !r || !th) return;
+            progress.customWords.push({
+              id: nextId++,
+              word: String(w).trim(),
+              reading: String(r).trim(),
+              meaningTH: String(th).trim(),
+              meaningEN: String(item.meaningEN || item.en || "-").trim(),
+              deck: "custom",
+              sentenceFull: String(item.sentenceFull || item.s || `これは${w}の例文です。`).trim(),
+              tip: String(item.tip || item.t || "คำศัพท์ที่ผู้ใช้นำเข้าเพิ่มเติม").trim()
+            });
+            added += 1;
+          });
+
+          if (added === 0) throw new Error("ไม่พบรายการที่ครบฟิลด์ (word, reading, meaningTH)");
+          saveProgress();
+          rebuildVocabList();
+          renderStats();
+          closeModal();
+          showToast(`นำเข้าคำศัพท์เพิ่มสำเร็จ ${added} คำ`);
+        } catch (err) {
+          errBox.textContent = "นำเข้าไม่สำเร็จ: " + err.message;
+          errBox.classList.remove("hidden");
+        }
+      });
+    }
+
+    /* ==========================================================================
+       13. EVENT BINDINGS & PC KEYBOARD SHORTCUTS
+       ========================================================================== */
+    function initEvents() {
+      document.getElementById("themeToggleBtn").addEventListener("click", () => {
+        applyTheme(progress.theme === "light" ? "dark" : "light");
+      });
+
+      document.getElementById("fontSelector").addEventListener("change", (e) => {
+        applyFont(e.target.value);
+        showToast("เปลี่ยนฟอนต์ภาษาญี่ปุ่นแล้ว");
+      });
+
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      document.querySelectorAll("#modeGrid .mode-card").forEach(card => {
+        card.addEventListener("click", () => {
+          document.querySelectorAll("#modeGrid .mode-card").forEach(c => c.classList.remove("selected"));
+          card.classList.add("selected");
+          config.mode = card.dataset.mode;
+          showSetupAlert("");
+        });
+      });
+
+      document.getElementById("deckSelect").addEventListener("change", (e) => {
+        config.deck = e.target.value;
+        showSetupAlert("");
+      });
+
+      document.querySelectorAll("#countGroup .chip").forEach(chip => {
+        chip.addEventListener("click", () => {
+          document.querySelectorAll("#countGroup .chip").forEach(c => c.classList.remove("selected"));
+          chip.classList.add("selected");
+          config.count = chip.dataset.count === "all" ? "all" : Number(chip.dataset.count);
+        });
+      });
+
+      document.querySelectorAll("#timerGroup .chip[data-timer]").forEach(chip => {
+        chip.addEventListener("click", () => {
+          document.querySelectorAll("#timerGroup .chip[data-timer]").forEach(c => c.classList.remove("selected"));
+          chip.classList.add("selected");
+          config.timerSec = Number(chip.dataset.timer);
+        });
+      });
+
+      document.getElementById("shuffleToggleBtn").addEventListener("click", (e) => {
+        config.shuffle = !config.shuffle;
+        e.currentTarget.classList.toggle("selected", config.shuffle);
+        e.currentTarget.textContent = config.shuffle ? "🔀 สลับข้อ: เปิด" : "🔀 สลับข้อ: ปิด";
+      });
+
+      document.getElementById("startGameBtn").addEventListener("click", () => startGame());
+      document.getElementById("quitGameBtn").addEventListener("click", quitGame);
+      document.getElementById("playAgainBtn").addEventListener("click", () => startGame());
+      document.getElementById("backToSetupBtn").addEventListener("click", quitGame);
+      document.getElementById("retryMissedBtn").addEventListener("click", () => startGame(game.missedItems.slice()));
+
+      document.getElementById("speakPromptBtn").addEventListener("click", () => {
+        if (!game.active) return;
+        const entry = game.queue[game.index];
+        if (entry.subMode === "context" && !game.answered) {
+          speakJapanese(entry.item.sentenceFull.replace(entry.item.word, "、"));
+        } else if (entry.subMode === "context" || entry.subMode === "reading") {
+          speakJapanese(game.answered ? entry.item.sentenceFull : entry.item.word);
+        } else {
+          speakJapanese(entry.item.word);
+        }
+      });
+
+      document.getElementById("furiganaToggleBtn").addEventListener("click", (e) => {
+        game.furiganaVisible = !game.furiganaVisible;
+        const furi = document.getElementById("meaningFurigana");
+        if (furi) furi.style.visibility = game.furiganaVisible ? "visible" : "hidden";
+        e.currentTarget.textContent = game.furiganaVisible ? "ซ่อนเสียงอ่าน" : "แสดงเสียงอ่าน";
+      });
+
+      // Vocab Browser controls (debounced search for smooth iOS typing)
+      let searchDebounce = null;
+      document.getElementById("vocabSearchInput").addEventListener("input", (e) => {
+        clearTimeout(searchDebounce);
+        const val = e.target.value;
+        searchDebounce = setTimeout(() => {
+          vocabFilter.search = val;
+          vocabFilter.page = 1;
+          renderVocabBank();
+        }, 120);
+      });
+
+      document.getElementById("vocabDeckSelect").addEventListener("change", (e) => {
+        vocabFilter.deck = e.target.value;
+        vocabFilter.page = 1;
+        renderVocabBank();
+      });
+
+      document.querySelectorAll("#vocabStatusFilter .chip").forEach(chip => {
+        chip.addEventListener("click", () => {
+          document.querySelectorAll("#vocabStatusFilter .chip").forEach(c => c.classList.remove("selected"));
+          chip.classList.add("selected");
+          vocabFilter.status = chip.dataset.vfilter;
+          vocabFilter.page = 1;
+          renderVocabBank();
+        });
+      });
+
+      document.getElementById("openResetBtn").addEventListener("click", openResetModal);
+      document.getElementById("openImportExportBtn").addEventListener("click", openImportExportModal);
+      document.getElementById("modalOverlay").addEventListener("click", (e) => {
+        if (e.target.id === "modalOverlay") closeModal();
+      });
+
+      document.getElementById("quickLaunchWeakBtn").addEventListener("click", () => {
+        config.deck = "weak";
+        document.getElementById("deckSelect").value = "weak";
+        switchTab("play");
+        startGame();
+      });
+
+      // PC Keyboard Shortcuts: 1-4 (or 1-8 forge), Enter/Space next, S audio, M mastered
+      document.addEventListener("keydown", (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+        if (tag === "input" || tag === "textarea" || tag === "select") return;
+        if (!document.getElementById("modalOverlay").classList.contains("hidden")) {
+          if (e.key === "Escape") closeModal();
+          return;
+        }
+        if (currentTab !== "play" || !game.active) return;
+
+        const entry = game.queue[game.index];
+        const key = e.key.toLowerCase();
+
+        if (key === "s") {
+          e.preventDefault();
+          document.getElementById("speakPromptBtn").click();
+          return;
+        }
+
+        if (game.answered) {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            goToNextQuestion();
+          } else if (key === "m") {
+            e.preventDefault();
+            const mBtn = document.getElementById("fbMasterBtn");
+            if (mBtn) mBtn.click();
+          }
+          return;
+        }
+
+        if (entry.subMode === "forge") {
+          if (e.key >= "1" && e.key <= "8") {
+            const idx = Number(e.key) - 1;
+            if (idx < game.forgeTiles.length) { e.preventDefault(); handleForgeTileTap(idx); }
+          } else if (e.key === "Backspace") {
+            e.preventDefault();
+            handleForgeUndo();
+          }
+        } else if (e.key >= "1" && e.key <= "4") {
+          e.preventDefault();
+          handleChoiceSelect(Number(e.key) - 1);
+        }
+      });
+    }
+
+    /* ==========================================================================
+       14. BOOTSTRAP
+       ========================================================================== */
+    window.addEventListener("DOMContentLoaded", () => {
+      applyTheme(progress.theme || "dark");
+      applyFont(progress.jpFont || "mincho");
+      rebuildVocabList();
+      initEvents();
+    });
+  </script>
+</body>
+</html>
